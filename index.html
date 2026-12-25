@@ -1,0 +1,1363 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>People Search Live — Username, Email, Phone, Naam Search</title>
+<meta name="description" content="Username, email, phone ya naam se internet par publicly available profiles aur mentions dhoondho. Deep Search aur export bilkul free, unlimited." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f4; --bg2:#e3e9ee; --panel:#ffffff; --panel2:#f4f7f9; --ink:#0d1620; --muted:#5b6b7a;
+    --line:#d8e0e7; --accent:#0a9d6e; --accent-ink:#ffffff; --accent-soft:#e2f5ec;
+    --amber:#b7791f; --amber-soft:#fdf3dd; --red:#c0392b; --red-soft:#fdeceb;
+    --nav:#0b1220; --nav-ink:#e8eef5; --shadow:0 10px 30px rgba(13,34,52,.10);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#070c13; --bg2:#0a111b; --panel:#0e1622; --panel2:#121d2c; --ink:#e9eff6; --muted:#93a5b8;
+      --line:#1e2c3e; --accent:#1fd08c; --accent-ink:#04150d; --accent-soft:#0d2b20;
+      --amber:#f0b94a; --amber-soft:#2c2210; --red:#ff7a6b; --red-soft:#331714;
+      --nav:#05090f; --nav-ink:#e8eef5; --shadow:0 14px 36px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Manrope",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  a{color:var(--accent)}
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+
+  /* ---------- top bar ---------- */
+  .topbar{background:var(--nav);color:var(--nav-ink);position:sticky;top:0;z-index:50;
+    border-bottom:1px solid rgba(255,255,255,.08)}
+  .topbar-in{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
+  .brand .mark{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1fd08c,#0a7d9d);
+    display:grid;place-items:center;flex:none}
+  .brand small{display:block;font-weight:600;font-size:.68rem;color:#8fa6bc;letter-spacing:.08em;text-transform:uppercase}
+  .free-badge{background:#1fd08c;color:#04150d;font-weight:800;font-size:.72rem;padding:5px 10px;border-radius:999px;letter-spacing:.04em}
+  .topbar .spacer{flex:1}
+  .navbtn{background:rgba(255,255,255,.08);color:var(--nav-ink);border:1px solid rgba(255,255,255,.16);
+    border-radius:10px;padding:9px 14px;font-weight:700;font-size:.88rem;min-height:40px}
+  .navbtn:hover{background:rgba(255,255,255,.15)}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+
+  /* ---------- search panel ---------- */
+  .hero{background:linear-gradient(150deg,#0b1220 0%,#0d1f2e 55%,#0a2b22 100%);color:#eef4fa;
+    border-radius:22px;padding:30px 26px 26px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;
+    border:1px solid rgba(31,208,140,.35);box-shadow:0 0 0 34px rgba(31,208,140,.06),0 0 0 74px rgba(31,208,140,.04);pointer-events:none}
+  .hero h1{margin:0 0 8px;font-size:clamp(1.55rem,4.4vw,2.4rem);line-height:1.14;letter-spacing:-.02em;max-width:640px}
+  .hero h1 .hl{color:#1fd08c}
+  .hero p{margin:0 0 22px;color:#a9bccd;max-width:620px;line-height:1.55;font-size:.98rem}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;position:relative;z-index:1}
+  .tab{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);color:#dbe7f2;
+    padding:10px 16px;border-radius:999px;font-weight:700;font-size:.92rem;min-height:42px}
+  .tab[aria-selected="true"]{background:#1fd08c;color:#04150d;border-color:#1fd08c}
+  .searchrow{display:flex;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+  .searchbox{flex:1 1 320px;display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:6px 6px 6px 16px}
+  .searchbox svg{flex:none}
+  .searchbox input{flex:1;border:0;outline:0;font-size:1.02rem;color:#0d1620;min-width:0;background:transparent;min-height:44px}
+  .searchbtn{background:#1fd08c;color:#04150d;border:0;border-radius:11px;padding:0 26px;font-weight:800;font-size:1rem;min-height:48px}
+  .searchbtn:hover{background:#35e0a0}
+  .searchbtn:disabled{opacity:.55;cursor:wait}
+  .deep-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}
+  .switch{display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;font-size:.92rem;min-height:40px}
+  .switch input{appearance:none;width:48px;height:27px;border-radius:999px;background:rgba(255,255,255,.22);position:relative;cursor:pointer;flex:none;transition:background .2s;margin:0}
+  .switch input::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .2s}
+  .switch input:checked{background:#1fd08c}
+  .switch input:checked::after{left:24px}
+  .deep-note{color:#8fa6bc;font-size:.86rem}
+  .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1;align-items:center}
+  .examples span{color:#8fa6bc;font-size:.84rem;font-weight:600}
+  .chip{background:transparent;border:1px dashed rgba(255,255,255,.35);color:#cfe0ee;border-radius:999px;
+    padding:7px 13px;font-size:.86rem;font-weight:600;min-height:36px}
+  .chip:hover{border-color:#1fd08c;color:#1fd08c}
+  .err{display:none;margin-top:14px;background:#3a1712;border:1px solid #7a352a;color:#ffc9c0;
+    padding:11px 14px;border-radius:12px;font-size:.92rem;position:relative;z-index:1}
+  .err.show{display:block}
+
+  /* ---------- stat strip ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .stat b{display:block;font-size:1.45rem;letter-spacing:-.02em}
+  .stat span{color:var(--muted);font-size:.85rem;font-weight:600}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:16px 0;box-shadow:var(--shadow)}
+  .panel h2{margin:0 0 4px;font-size:1.18rem;letter-spacing:-.01em}
+  .panel .sub{color:var(--muted);font-size:.9rem;margin:0 0 16px;line-height:1.5}
+  .hidden{display:none !important}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .step{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .step .n{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
+    display:grid;place-items:center;font-weight:800;margin-bottom:10px}
+  .step b{display:block;margin-bottom:5px}
+  .step p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55}
+
+  /* profile card */
+  .profile-head{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .avatar{width:92px;height:92px;border-radius:20px;object-fit:cover;background:var(--panel2);border:1px solid var(--line);flex:none}
+  .avatar-fallback{width:92px;height:92px;border-radius:20px;background:linear-gradient(135deg,#1fd08c,#0a7d9d);
+    color:#fff;display:grid;place-items:center;font-size:2.1rem;font-weight:800;flex:none}
+  .profile-main{flex:1 1 280px;min-width:0}
+  .profile-main h2{font-size:1.4rem;margin:0 0 2px;overflow-wrap:anywhere}
+  .profile-main .handle{color:var(--muted);font-weight:700;overflow-wrap:anywhere}
+  .profile-main .bio{margin:10px 0 0;line-height:1.55;font-size:.95rem}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px}
+  .fact{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+  .fact span{display:block;color:var(--muted);font-size:.74rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;margin-bottom:4px}
+  .fact b{font-size:.95rem;overflow-wrap:anywhere}
+  .fact b.notfound{color:var(--muted);font-weight:600}
+
+  /* toolbar */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .toolbar select,.toolbar input[type="search"]{background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:9px 12px;font-weight:600;font-size:.9rem;min-height:42px}
+  .toolbar input[type="search"]{flex:1 1 180px}
+  .count-note{color:var(--muted);font-size:.88rem;font-weight:600}
+
+  /* platform grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
+  .card{border:1px solid var(--line);border-radius:14px;padding:15px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
+  .card-top{display:flex;align-items:center;gap:11px}
+  .mono-mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.02rem;flex:none}
+  .card-top b{font-size:1rem;line-height:1.2}
+  .card-top small{display:block;color:var(--muted);font-weight:600;font-size:.78rem}
+  .card .uname{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+  .card .detail{font-size:.87rem;line-height:1.5;color:var(--ink)}
+  .pill{align-self:flex-start;font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.02em}
+  .pill.ok{background:var(--accent-soft);color:var(--accent)}
+  .pill.check{background:var(--amber-soft);color:var(--amber)}
+  .pill.no{background:var(--red-soft);color:var(--red)}
+  .card .open{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--ink);text-decoration:none;
+    font-weight:800;font-size:.9rem;border-radius:10px;padding:10px 14px;min-height:42px}
+  .card .open:hover{border-color:var(--accent);color:var(--accent)}
+  .card.confirmed{border-color:var(--accent)}
+
+  /* search links */
+  .linklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .slink{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;
+    padding:14px;text-decoration:none;color:var(--ink);background:var(--panel)}
+  .slink:hover{border-color:var(--accent)}
+  .slink b{display:block;font-size:.95rem}
+  .slink span{color:var(--muted);font-size:.84rem;line-height:1.45;display:block;margin-top:2px;overflow-wrap:anywhere}
+  .slink .go{margin-left:auto;color:var(--accent);font-weight:800;flex:none}
+
+  /* deep layers */
+  .layer{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px dashed var(--line)}
+  .layer:last-child{border-bottom:0}
+  .layer .ln{flex:none;width:34px;height:34px;border-radius:10px;background:var(--nav);color:#1fd08c;
+    display:grid;place-items:center;font-weight:800;font-size:.85rem}
+  .layer b{display:block}
+  .layer p{margin:3px 0 0;color:var(--muted);font-size:.89rem;line-height:1.5;overflow-wrap:anywhere}
+  .deep-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .deep-chip{background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);
+    border-radius:999px;padding:8px 14px;font-weight:800;font-size:.87rem;min-height:38px}
+
+  /* export */
+  .export-row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:11px;
+    padding:11px 18px;font-weight:800;font-size:.92rem;min-height:46px}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .btn.primary:hover{opacity:.9;color:var(--accent-ink)}
+  .toast{display:none;margin-top:12px;background:var(--accent-soft);color:var(--accent);
+    padding:10px 14px;border-radius:11px;font-weight:700;font-size:.9rem}
+  .toast.show{display:block}
+
+  /* history */
+  .hist-item{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .hist-item:last-child{border-bottom:0}
+  .hist-item .q{font-weight:800;overflow-wrap:anywhere}
+  .hist-item .meta{color:var(--muted);font-size:.83rem}
+  .hist-item .spacer{flex:1}
+  .smallbtn{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;
+    padding:8px 13px;font-weight:700;font-size:.86rem;min-height:38px}
+  .smallbtn.danger:hover{border-color:var(--red);color:var(--red)}
+
+  /* premium table */
+  .tablewrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:.93rem;min-width:520px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  td.free{color:var(--accent);font-weight:800}
+  .privacy{background:var(--amber-soft);border:1px solid var(--amber);border-radius:var(--radius);
+    padding:16px 18px;line-height:1.6;font-size:.93rem;margin:16px 0}
+  .privacy b{color:var(--amber)}
+  footer{color:var(--muted);font-size:.86rem;text-align:center;padding:8px 0 4px;line-height:1.6}
+  .progress{display:none;align-items:center;gap:12px;margin:16px 0;font-weight:700;color:var(--muted)}
+  .progress.show{display:flex}
+  .spinner{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);
+    animation:spin .8s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spinner{animation:none}html{scroll-behavior:auto}}
+
+  @media (max-width:760px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .steps{grid-template-columns:1fr}
+    .hero{padding:24px 18px 20px}
+    .searchbtn{flex:1 1 100%}
+    .grid,.linklist{grid-template-columns:1fr}
+    .panel{padding:16px}
+    .avatar,.avatar-fallback{width:72px;height:72px}
+    table{min-width:0}
+    th,td{padding:10px 8px;font-size:.87rem}
+  }
+
+  /* print / PDF */
+  @media print{
+    body{background:#fff;color:#000;padding:0}
+    .topbar,.hero,.stats,.toolbar,.export-panel,.history-panel,.premium-panel,.steps-panel,footer,.progress,.card .open{display:none !important}
+    .panel{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    a{color:#000;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+          <path d="M12 11a3 3 0 0 1 3 3c0 2.5-.5 4.5-1.5 6"/><path d="M9 14c0 3-.6 5.2-1.8 7"/>
+          <path d="M12 8a6 6 0 0 1 6 6c0 1.8-.2 3.4-.6 4.8"/><path d="M6 14a6 6 0 0 1 1.2-3.6"/>
+          <path d="M12 5a9 9 0 0 1 9 9"/><path d="M3 14a9 9 0 0 1 2.4-6.2"/><path d="M12 14v3"/>
+        </svg>
+      </span>
+      <span>People Search Live<small>Public Profile Finder</small></span>
+    </div>
+    <span class="free-badge">SAB PREMIUM — FREE</span>
+    <span class="spacer"></span>
+    <button class="navbtn" id="navHistory" type="button">History</button>
+    <button class="navbtn" id="navPremium" type="button">Premium vs Free</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- SEARCH -->
+  <section class="hero" aria-label="Search">
+    <h1>Kisi ko bhi internet par <span class="hl">dhoondho</span> — username, email, phone ya naam se</h1>
+    <p>Ek search mein 100+ platforms ke profile links, confirm hue profiles ki full detail, aur Google / Bing / DuckDuckGo par public mentions — bina token, bina limit, sab free.</p>
+
+    <div class="tabs" role="tablist" aria-label="Search type">
+      <button class="tab" role="tab" data-type="username" aria-selected="true" type="button">Username</button>
+      <button class="tab" role="tab" data-type="email" aria-selected="false" type="button">Email</button>
+      <button class="tab" role="tab" data-type="phone" aria-selected="false" type="button">Phone Number</button>
+      <button class="tab" role="tab" data-type="name" aria-selected="false" type="button">Naam</button>
+    </div>
+
+    <form class="searchrow" id="searchForm">
+      <label class="searchbox">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6b7a" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="queryInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+               placeholder="Username likho — jaise torvalds" aria-label="Search query" />
+      </label>
+      <button class="searchbtn" id="searchBtn" type="submit">Search Karo</button>
+    </form>
+
+    <div class="deep-row">
+      <label class="switch">
+        <input type="checkbox" id="deepToggle" checked />
+        Deep Search
+      </label>
+      <span class="deep-note">Result mein mila naya username / naam / website apne aap aage search hota hai — 3 layer tak. Max plan wala feature, yahan free.</span>
+    </div>
+
+    <div class="examples">
+      <span>Try karo:</span>
+      <button class="chip" type="button" data-ex-type="username" data-ex="gaearon">gaearon</button>
+      <button class="chip" type="button" data-ex-type="username" data-ex="torvalds">torvalds</button>
+      <button class="chip" type="button" data-ex-type="name" data-ex="Linus Torvalds">Linus Torvalds</button>
+    </div>
+
+    <div class="err" id="errBox" role="alert"></div>
+  </section>
+
+  <div class="stats" aria-label="Features">
+    <div class="stat"><b id="platformCount">100+</b><span>Platforms ek search mein</span></div>
+    <div class="stat"><b>Unlimited</b><span>Search — koi token nahi</span></div>
+    <div class="stat"><b>3 Layer</b><span>Deep Search, auto cross-check</span></div>
+    <div class="stat"><b>₹0</b><span>Export PDF / CSV / JSON free</span></div>
+  </div>
+
+  <div class="progress" id="progress"><span class="spinner"></span><span id="progressText">Search ho raha hai…</span></div>
+
+  <!-- HOW IT WORKS (before first search) -->
+  <section class="panel steps-panel" id="howPanel">
+    <h2>Kaise kaam karta hai?</h2>
+    <p class="sub">Jo profile browser se confirm ho sakta hai (GitHub, GitLab, Hacker News, Dev.to, Gravatar) wo "Confirm mila" ke saath full detail mein aata hai. Baaki platforms ke direct profile links milte hain — ek click mein kholkar khud dekh lo. Jhootha "mila" kahin nahi likha jata.</p>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><b>Search karo</b><p>Username, email, phone number ya naam — jo bhi pata hai wahi daalo. Email se uska username nikal kar profiles bhi check hote hain.</p></div>
+      <div class="step"><span class="n">2</span><b>Deep Search</b><p>Profile mein mila dusra username, asli naam ya website apne aap agli layer mein search ho jata hai, taaki bande ke baaki accounts bhi saamne aayein.</p></div>
+      <div class="step"><span class="n">3</span><b>Report le jao</b><p>Poori report PDF, CSV, JSON ya Text mein download karo, ya ek click mein copy karke kahin bhi bhej do. Search history browser mein save rehti hai.</p></div>
+    </div>
+  </section>
+
+  <!-- SUMMARY: kya check kiya -->
+  <section class="panel hidden" id="summaryPanel" aria-label="Search summary">
+    <h2 id="summaryTitle">Search ka result</h2>
+    <p class="sub" id="summaryText" style="margin-bottom:10px"></p>
+    <div id="checkedList" style="line-height:1.9;font-size:.93rem"></div>
+  </section>
+
+  <!-- PROFILE CARD -->
+  <section class="panel hidden" id="profilePanel" aria-label="Profile card">
+    <div class="profile-head">
+      <div id="avatarSlot"></div>
+      <div class="profile-main">
+        <h2 id="profileName">—</h2>
+        <div class="handle mono" id="profileHandle">—</div>
+        <p class="bio" id="profileBio"></p>
+      </div>
+    </div>
+    <div class="facts" id="profileFacts"></div>
+  </section>
+
+  <!-- DEEP SEARCH -->
+  <section class="panel hidden" id="deepPanel" aria-label="Deep search">
+    <h2>Deep Search — layer by layer</h2>
+    <p class="sub">Pehli search se jo nayi pehchan mili, wahi aage search hui. Kisi bhi chip par click karke uski full search alag se bhi chala sakte ho.</p>
+    <div id="deepLayers"></div>
+    <div id="deepExtra"></div>
+  </section>
+
+  <!-- PLATFORM RESULTS -->
+  <section class="panel hidden" id="resultsPanel" aria-label="Platform results">
+    <h2 id="resultsTitle">Profiles</h2>
+    <p class="sub" id="resultsSub"></p>
+    <div class="toolbar">
+      <select id="filterStatus" aria-label="Status filter">
+        <option value="all">Sab status</option>
+        <option value="ok">Confirm mila</option>
+        <option value="check">Link kholkar dekho</option>
+        <option value="no">Nahi mila (confirm)</option>
+      </select>
+      <select id="filterCat" aria-label="Category filter">
+        <option value="all">Sab category</option>
+      </select>
+      <select id="sortSel" aria-label="Sort">
+        <option value="status">Sort: Confirm pehle</option>
+        <option value="az">Sort: Platform A–Z</option>
+        <option value="cat">Sort: Category</option>
+      </select>
+      <input type="search" id="filterText" placeholder="Platform dhoondho…" aria-label="Platform filter" />
+      <span class="count-note" id="countNote"></span>
+    </div>
+    <div class="grid" id="resultsGrid"></div>
+    <p class="count-note hidden" id="noResults">Is filter mein kuch nahi mila. Filter badal kar dekho.</p>
+  </section>
+
+  <!-- PUBLIC SEARCH LINKS -->
+  <section class="panel hidden" id="linksPanel" aria-label="Public search links">
+    <h2>Internet par public mentions</h2>
+    <p class="sub" id="linksSub">Ye links Google, Bing aur DuckDuckGo par exact-match search kholte hain. Jahan bhi ye pehchan publicly likhi hogi — kisi site, post ya profile mein — wahan dikh jayegi.</p>
+    <div class="linklist" id="linksList"></div>
+  </section>
+
+  <!-- EXPORT -->
+  <section class="panel export-panel hidden" id="exportPanel" aria-label="Export report">
+    <h2>Report export karo — free</h2>
+    <p class="sub">fingerprint.to par ye Pro / Max plan mein milta hai. Yahan sab format unlimited free hain.</p>
+    <div class="export-row">
+      <button class="btn primary" id="expPdf" type="button">PDF Download</button>
+      <button class="btn" id="expCsv" type="button">CSV Download</button>
+      <button class="btn" id="expJson" type="button">JSON Download</button>
+      <button class="btn" id="expTxt" type="button">Text Download</button>
+      <button class="btn" id="expCopy" type="button">Report Copy Karo</button>
+    </div>
+    <div class="toast" id="toast"></div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="panel history-panel" id="historyPanel" aria-label="Search history">
+    <h2>Search history</h2>
+    <p class="sub">Tumhari searches isi browser mein save rehti hain — kahin bheji nahi jati. Click karke dobara chala sakte ho.</p>
+    <div id="historyList"></div>
+    <div class="export-row" style="margin-top:14px">
+      <button class="smallbtn danger hidden" id="clearHistory" type="button">Poori history saaf karo</button>
+    </div>
+  </section>
+
+  <!-- PREMIUM COMPARISON -->
+  <section class="panel premium-panel" id="premiumPanel" aria-label="Premium comparison">
+    <h2>fingerprint.to ke premium features — yahan sab free</h2>
+    <p class="sub">Wahan Pro plan $30/mahina aur Max plan $100/mahina hai, upar se har search par token lagta hai. Is website par koi token, koi locked feature nahi.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Feature</th><th>fingerprint.to</th><th>People Search Live</th></tr></thead>
+        <tbody>
+          <tr><td>Search limit</td><td>1 search = 1 token</td><td class="free">Unlimited, free</td></tr>
+          <tr><td>Profile ke direct links</td><td>Pro plan ($30/mahina)</td><td class="free">Free — 100+ platforms (Indian sites bhi)</td></tr>
+          <tr><td>Bio, followers, location jaisi detail</td><td>Pro plan</td><td class="free">Free — jahan public hai</td></tr>
+          <tr><td>Deep Search (mila username auto-search, 3 layer)</td><td>Max plan ($100/mahina)</td><td class="free">Free</td></tr>
+          <tr><td>Report export (PDF / CSV / JSON)</td><td>Pro / Max plan</td><td class="free">Free, sab format</td></tr>
+          <tr><td>Email / phone / naam search</td><td>Token ke saath</td><td class="free">Free, unlimited</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="privacy">
+    <b>Sirf publicly available information.</b> Ye website wahi dikhati hai jo internet par sabke liye khula pada hai — public profiles aur public mentions. Kisi ki private jaankari — kahan-kahan login kiya, password, private email/phone, ya leaked/breach data — na ye website deti hai, na koi aur de sakti hai. Kisi ka number ya email tabhi milega jab wo khud kahin publicly likha ho.
+  </div>
+
+  <footer>People Search Live — apni ya kisi ki bhi public online pehchan check karne ke liye.<br/>Galat istemal (kisi ko pareshan karna) ke liye nahi hai.</footer>
+</main>
+
+<script>
+"use strict";
+/* ================= data ================= */
+var PLATFORMS = [
+  {name:"Instagram", cat:"Social", color:"#c13584", url:"https://www.instagram.com/{u}/"},
+  {name:"Facebook", cat:"Social", color:"#1877f2", url:"https://www.facebook.com/{u}"},
+  {name:"X (Twitter)", cat:"Social", color:"#111111", url:"https://x.com/{u}"},
+  {name:"Threads", cat:"Social", color:"#333333", url:"https://www.threads.net/@{u}"},
+  {name:"Telegram", cat:"Social", color:"#229ed9", url:"https://t.me/{u}"},
+  {name:"Snapchat", cat:"Social", color:"#b7a600", url:"https://www.snapchat.com/add/{u}"},
+  {name:"Reddit", cat:"Social", color:"#ff4500", url:"https://www.reddit.com/user/{u}"},
+  {name:"Pinterest", cat:"Social", color:"#e60023", url:"https://www.pinterest.com/{u}/"},
+  {name:"LinkedIn", cat:"Professional", color:"#0a66c2", url:"https://www.linkedin.com/in/{u}"},
+  {name:"Wellfound (AngelList)", cat:"Professional", color:"#0f6e5c", url:"https://wellfound.com/u/{u}"},
+  {name:"Crunchbase", cat:"Professional", color:"#146aff", url:"https://www.crunchbase.com/person/{u}"},
+  {name:"Fiverr", cat:"Professional", color:"#1dbf73", url:"https://www.fiverr.com/{u}"},
+  {name:"Upwork", cat:"Professional", color:"#14a800", url:"https://www.upwork.com/freelancers/{u}"},
+  {name:"Product Hunt", cat:"Professional", color:"#da552f", url:"https://www.producthunt.com/@{u}"},
+  {name:"YouTube", cat:"Video", color:"#ff0000", url:"https://www.youtube.com/@{u}"},
+  {name:"TikTok", cat:"Video", color:"#161823", url:"https://www.tiktok.com/@{u}"},
+  {name:"Twitch", cat:"Video", color:"#9146ff", url:"https://www.twitch.tv/{u}"},
+  {name:"Vimeo", cat:"Video", color:"#1ab7ea", url:"https://vimeo.com/{u}"},
+  {name:"GitHub", cat:"Developer", color:"#24292f", url:"https://github.com/{u}", api:"github"},
+  {name:"GitLab", cat:"Developer", color:"#fc6d26", url:"https://gitlab.com/{u}", api:"gitlab"},
+  {name:"CodePen", cat:"Developer", color:"#444444", url:"https://codepen.io/{u}"},
+  {name:"Hacker News", cat:"Developer", color:"#ff6600", url:"https://news.ycombinator.com/user?id={u}", api:"hn"},
+  {name:"Dev.to", cat:"Developer", color:"#0a0a0a", url:"https://dev.to/{u}", api:"devto"},
+  {name:"Hashnode", cat:"Developer", color:"#2962ff", url:"https://hashnode.com/@{u}"},
+  {name:"Replit", cat:"Developer", color:"#f26207", url:"https://replit.com/@{u}"},
+  {name:"Hugging Face", cat:"Developer", color:"#d99a06", url:"https://huggingface.co/{u}"},
+  {name:"Kaggle", cat:"Developer", color:"#20beff", url:"https://www.kaggle.com/{u}"},
+  {name:"LeetCode", cat:"Developer", color:"#b7791f", url:"https://leetcode.com/u/{u}/"},
+  {name:"Codeforces", cat:"Developer", color:"#1f8acb", url:"https://codeforces.com/profile/{u}"},
+  {name:"Stack Overflow", cat:"Developer", color:"#f48024", url:"https://stackoverflow.com/users/search?q={u}"},
+  {name:"Behance", cat:"Creative", color:"#1769ff", url:"https://www.behance.net/{u}"},
+  {name:"Dribbble", cat:"Creative", color:"#ea4c89", url:"https://dribbble.com/{u}"},
+  {name:"Figma", cat:"Creative", color:"#a259ff", url:"https://www.figma.com/@{u}"},
+  {name:"Flickr", cat:"Creative", color:"#0063dc", url:"https://www.flickr.com/people/{u}/"},
+  {name:"500px", cat:"Creative", color:"#0099e5", url:"https://500px.com/p/{u}"},
+  {name:"Unsplash", cat:"Creative", color:"#222222", url:"https://unsplash.com/@{u}"},
+  {name:"Spotify", cat:"Music", color:"#1db954", url:"https://open.spotify.com/user/{u}"},
+  {name:"SoundCloud", cat:"Music", color:"#ff5500", url:"https://soundcloud.com/{u}"},
+  {name:"Last.fm", cat:"Music", color:"#d51007", url:"https://www.last.fm/user/{u}"},
+  {name:"Medium", cat:"Writing", color:"#111111", url:"https://medium.com/@{u}"},
+  {name:"Quora", cat:"Writing", color:"#b92b27", url:"https://www.quora.com/profile/{u}"},
+  {name:"Substack", cat:"Writing", color:"#ff6719", url:"https://{u}.substack.com"},
+  {name:"WordPress", cat:"Writing", color:"#21759b", url:"https://{u}.wordpress.com"},
+  {name:"Tumblr", cat:"Writing", color:"#36465d", url:"https://{u}.tumblr.com"},
+  {name:"Blogger", cat:"Writing", color:"#ff8000", url:"https://{u}.blogspot.com"},
+  {name:"SlideShare", cat:"Writing", color:"#0077b5", url:"https://www.slideshare.net/{u}"},
+  {name:"Scribd", cat:"Writing", color:"#1a7b7b", url:"https://www.scribd.com/{u}"},
+  {name:"Linktree", cat:"Links", color:"#43e55f", url:"https://linktr.ee/{u}"},
+  {name:"About.me", cat:"Links", color:"#2c6e9b", url:"https://about.me/{u}"},
+  {name:"Patreon", cat:"Creator", color:"#e85b46", url:"https://www.patreon.com/{u}"},
+  {name:"Ko-fi", cat:"Creator", color:"#13c3ff", url:"https://ko-fi.com/{u}"},
+  {name:"Buy Me a Coffee", cat:"Creator", color:"#c9a100", url:"https://buymeacoffee.com/{u}"},
+  {name:"Steam", cat:"Gaming", color:"#1b2838", url:"https://steamcommunity.com/id/{u}"},
+  {name:"Chess.com", cat:"Gaming", color:"#769656", url:"https://www.chess.com/member/{u}"},
+  {name:"Lichess", cat:"Gaming", color:"#629924", url:"https://lichess.org/@/{u}"},
+  {name:"Letterboxd", cat:"Film & Books", color:"#00c030", url:"https://letterboxd.com/{u}/"},
+  {name:"Goodreads", cat:"Film & Books", color:"#8a6d3b", url:"https://www.goodreads.com/search?q={u}"},
+  {name:"MyAnimeList", cat:"Film & Books", color:"#2e51a2", url:"https://myanimelist.net/profile/{u}"},
+  {name:"Duolingo", cat:"Learning", color:"#58cc02", url:"https://www.duolingo.com/profile/{u}"},
+  {name:"ShareChat", cat:"Indian Apps", color:"#e91e63", url:"https://sharechat.com/search?q={u}"},
+  {name:"Moj", cat:"Indian Apps", color:"#ff2e63", url:"https://mojapp.in/@{u}"},
+  {name:"Josh", cat:"Indian Apps", color:"#6c2bd9", url:"https://www.myjosh.in/search?q={u}"},
+  {name:"Chingari", cat:"Indian Apps", color:"#ff6b35", url:"https://chingari.io/@{u}"},
+  {name:"Roposo", cat:"Indian Apps", color:"#d81b60", url:"https://www.roposo.com/@{u}"},
+  {name:"Dailyhunt", cat:"Indian Apps", color:"#e53935", url:"https://m.dailyhunt.in/search?q={u}"},
+  {name:"YourStory", cat:"Indian Apps", color:"#c62828", url:"https://yourstory.com/search?q={u}"},
+  {name:"OLX India", cat:"Indian Sites", color:"#002f34", url:"https://www.olx.in/items/q-{u}"},
+  {name:"Quikr", cat:"Indian Sites", color:"#e67e22", url:"https://www.quikr.com/search?q={u}"},
+  {name:"JustDial", cat:"Indian Sites", color:"#f26522", url:"https://www.justdial.com/search?q={u}"},
+  {name:"IndiaMART", cat:"Indian Sites", color:"#2e3192", url:"https://dir.indiamart.com/search.mp?ss={u}"},
+  {name:"TradeIndia", cat:"Indian Sites", color:"#00897b", url:"https://www.tradeindia.com/search.html?keyword={u}"},
+  {name:"Sulekha", cat:"Indian Sites", color:"#6a1b9a", url:"https://www.sulekha.com/search?q={u}"},
+  {name:"Naukri", cat:"Jobs India", color:"#4a90d9", url:"https://www.naukri.com/{u}-jobs"},
+  {name:"Internshala", cat:"Jobs India", color:"#00a5ec", url:"https://internshala.com/search?q={u}"},
+  {name:"Shine", cat:"Jobs India", color:"#7b1fa2", url:"https://www.shine.com/job-search/{u}-jobs"},
+  {name:"Foundit", cat:"Jobs India", color:"#5e35b1", url:"https://www.foundit.in/search/{u}-jobs"},
+  {name:"TimesJobs", cat:"Jobs India", color:"#c2185b", url:"https://www.timesjobs.com/candidate/job-search.html?searchType=personalizedSearch&txtKeywords={u}"},
+  {name:"Apna", cat:"Jobs India", color:"#00838f", url:"https://apna.co/search?q={u}"},
+  {name:"WorkIndia", cat:"Jobs India", color:"#1565c0", url:"https://www.workindia.in/search?q={u}"},
+  {name:"Freshersworld", cat:"Jobs India", color:"#2e7d32", url:"https://www.freshersworld.com/search?q={u}"},
+  {name:"AmbitionBox", cat:"Jobs India", color:"#ef6c00", url:"https://www.ambitionbox.com/search?q={u}"},
+  {name:"Cutshort", cat:"Jobs India", color:"#4527a0", url:"https://cutshort.io/search?q={u}"},
+  {name:"Zomato", cat:"Food & Travel", color:"#e23744", url:"https://www.zomato.com/{u}"},
+  {name:"TripAdvisor", cat:"Food & Travel", color:"#00aa6c", url:"https://www.tripadvisor.in/Search?q={u}"},
+  {name:"Couchsurfing", cat:"Food & Travel", color:"#ed6504", url:"https://www.couchsurfing.com/people/{u}"},
+  {name:"99acres", cat:"Property India", color:"#d32f2f", url:"https://www.99acres.com/search/property/buy?search_type=QS&search_location=QS&keyword={u}"},
+  {name:"Magicbricks", cat:"Property India", color:"#c62828", url:"https://www.magicbricks.com/property-for-sale?proptype=Multistorey-Apartment&keyword={u}"},
+  {name:"Housing.com", cat:"Property India", color:"#6a1b9a", url:"https://housing.com/search?q={u}"},
+  {name:"CarDekho", cat:"Auto India", color:"#f57c00", url:"https://www.cardekho.com/search?q={u}"},
+  {name:"Practo", cat:"Health India", color:"#28328c", url:"https://www.practo.com/search/doctors?q={u}"},
+  {name:"Lybrate", cat:"Health India", color:"#00897b", url:"https://www.lybrate.com/search?q={u}"},
+  {name:"JioSaavn", cat:"Music", color:"#2bc5b4", url:"https://www.jiosaavn.com/search/{u}"},
+  {name:"Gaana", cat:"Music", color:"#e72c30", url:"https://gaana.com/search/{u}"},
+  {name:"Bandcamp", cat:"Music", color:"#1da0c3", url:"https://{u}.bandcamp.com"},
+  {name:"Audiomack", cat:"Music", color:"#ffa200", url:"https://audiomack.com/{u}"},
+  {name:"Genius", cat:"Music", color:"#b7a600", url:"https://genius.com/artists/{u}"},
+  {name:"Kick", cat:"Video", color:"#53fc18", url:"https://kick.com/{u}"},
+  {name:"Rumble", cat:"Video", color:"#85c742", url:"https://rumble.com/user/{u}"},
+  {name:"Dailymotion", cat:"Video", color:"#0a0a0a", url:"https://www.dailymotion.com/{u}"},
+  {name:"Likee", cat:"Video", color:"#ff0050", url:"https://likee.video/@{u}"},
+  {name:"9GAG", cat:"Social", color:"#111111", url:"https://9gag.com/u/{u}"},
+  {name:"Imgur", cat:"Social", color:"#1bb76e", url:"https://imgur.com/user/{u}"},
+  {name:"Giphy", cat:"Social", color:"#6c2bd9", url:"https://giphy.com/{u}"},
+  {name:"Wattpad", cat:"Writing", color:"#ff500a", url:"https://www.wattpad.com/user/{u}"},
+  {name:"Archive.org", cat:"Writing", color:"#333333", url:"https://archive.org/details/@{u}"},
+  {name:"ResearchGate", cat:"Research", color:"#00ccbb", url:"https://www.researchgate.net/profile/{u}"},
+  {name:"Academia.edu", cat:"Research", color:"#41454a", url:"https://{u}.academia.edu"},
+  {name:"ORCID", cat:"Research", color:"#a6ce39", url:"https://orcid.org/orcid-search/search?searchQuery={u}"},
+  {name:"Google Scholar", cat:"Research", color:"#4285f4", url:"https://scholar.google.com/scholar?q=author%3A%22{u}%22"},
+  {name:"Udemy", cat:"Learning", color:"#a435f0", url:"https://www.udemy.com/user/{u}/"},
+  {name:"Coursera", cat:"Learning", color:"#0056d2", url:"https://www.coursera.org/user/{u}"},
+  {name:"freeCodeCamp", cat:"Learning", color:"#0a0a23", url:"https://www.freecodecamp.org/{u}"},
+  {name:"Bitbucket", cat:"Developer", color:"#2684ff", url:"https://bitbucket.org/{u}/"},
+  {name:"SourceForge", cat:"Developer", color:"#ff6600", url:"https://sourceforge.net/u/{u}/profile/"},
+  {name:"Docker Hub", cat:"Developer", color:"#2496ed", url:"https://hub.docker.com/u/{u}"},
+  {name:"npm", cat:"Developer", color:"#cb3837", url:"https://www.npmjs.com/~{u}"},
+  {name:"PyPI", cat:"Developer", color:"#3775a9", url:"https://pypi.org/user/{u}/"},
+  {name:"HackerRank", cat:"Developer", color:"#00ea64", url:"https://www.hackerrank.com/profile/{u}"},
+  {name:"CodeChef", cat:"Developer", color:"#5b4638", url:"https://www.codechef.com/users/{u}"},
+  {name:"GeeksforGeeks", cat:"Developer", color:"#2f8d46", url:"https://www.geeksforgeeks.org/user/{u}/"},
+  {name:"HackerEarth", cat:"Developer", color:"#323754", url:"https://www.hackerearth.com/@{u}"},
+  {name:"Codewars", cat:"Developer", color:"#b1361e", url:"https://www.codewars.com/users/{u}"},
+  {name:"AtCoder", cat:"Developer", color:"#222222", url:"https://atcoder.jp/users/{u}"},
+  {name:"TryHackMe", cat:"Developer", color:"#88cc14", url:"https://tryhackme.com/p/{u}"},
+  {name:"Notion Site", cat:"Links", color:"#111111", url:"https://{u}.notion.site"},
+  {name:"Carrd", cat:"Links", color:"#e91e63", url:"https://{u}.carrd.co"},
+  {name:"Beacons", cat:"Links", color:"#6c2bd9", url:"https://beacons.ai/{u}"},
+  {name:"Bio.link", cat:"Links", color:"#00838f", url:"https://bio.link/{u}"},
+  {name:"AllMyLinks", cat:"Links", color:"#1565c0", url:"https://allmylinks.com/{u}"},
+  {name:"GitBook", cat:"Links", color:"#3884ff", url:"https://{u}.gitbook.io"},
+  {name:"eBay", cat:"Shopping", color:"#e53238", url:"https://www.ebay.com/usr/{u}"},
+  {name:"Etsy Shop", cat:"Shopping", color:"#f1641e", url:"https://www.etsy.com/shop/{u}"},
+  {name:"Shopify Store", cat:"Shopping", color:"#96bf48", url:"https://{u}.myshopify.com"},
+  {name:"Gumroad", cat:"Creator", color:"#ff90e8", url:"https://{u}.gumroad.com"},
+  {name:"Stan Store", cat:"Creator", color:"#6c2bd9", url:"https://stan.store/{u}"},
+  {name:"PSN Profiles", cat:"Gaming", color:"#003791", url:"https://psnprofiles.com/{u}"},
+  {name:"Roblox", cat:"Gaming", color:"#c4281c", url:"https://www.roblox.com/search/users?keyword={u}"},
+  {name:"NameMC (Minecraft)", cat:"Gaming", color:"#3b8526", url:"https://namemc.com/profile/{u}"}
+
+];
+
+var PLACEHOLDERS = {
+  username:"Username likho — jaise torvalds",
+  email:"Email likho — jaise naam@gmail.com",
+  phone:"Phone number likho — jaise 98765 43210",
+  name:"Poora naam likho — jaise Rahul Sharma"
+};
+var TYPE_LABEL = {username:"Username", email:"Email", phone:"Phone", name:"Naam"};
+
+var state = {
+  type:"username",
+  current:null,        // {type, query, username, date, profile:{}, results:[], links:[], deep:[]}
+  searching:false
+};
+
+/* ================= helpers ================= */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function fmtNum(n){
+  if (n == null || isNaN(n)) return null;
+  if (n >= 1000000) return (n/1000000).toFixed(1).replace(/\.0$/,"") + "M";
+  if (n >= 1000) return (n/1000).toFixed(1).replace(/\.0$/,"") + "k";
+  return String(n);
+}
+function cleanUsername(raw){
+  return raw.trim().replace(/^@+/,"").replace(/\s+/g,"").replace(/^https?:\/\/(www\.)?[^/]+\//i,"").replace(/\/+$/,"");
+}
+function slugFromName(name){
+  return name.trim().toLowerCase().replace(/[^a-z0-9]+/g,"");
+}
+function showErr(msg){
+  var e = $("errBox"); e.textContent = msg; e.classList.add("show");
+}
+function hideErr(){ $("errBox").classList.remove("show"); }
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 3200);
+}
+function setProgress(on, text){
+  $("progress").classList.toggle("show", !!on);
+  if (text) $("progressText").textContent = text;
+  $("searchBtn").disabled = !!on;
+  $("searchBtn").textContent = on ? "Search ho raha hai…" : "Search Karo";
+}
+function fetchJSON(url){
+  return fetch(url, {headers:{"Accept":"application/json"}}).then(function(r){
+    if (r.status === 404) return {__status:404};
+    if (!r.ok) return {__status:r.status};
+    return r.json().then(function(j){ j.__status = 200; return j; });
+  }).catch(function(){ return {__status:0}; });
+}
+
+/* ================= tabs ================= */
+document.querySelectorAll(".tab").forEach(function(tab){
+  tab.addEventListener("click", function(){ setType(tab.dataset.type); $("queryInput").focus(); });
+});
+function setType(type){
+  state.type = type;
+  document.querySelectorAll(".tab").forEach(function(t){
+    t.setAttribute("aria-selected", t.dataset.type === type ? "true" : "false");
+  });
+  $("queryInput").placeholder = PLACEHOLDERS[type];
+  $("queryInput").setAttribute("inputmode", type === "phone" ? "tel" : (type === "email" ? "email" : "text"));
+  hideErr();
+}
+document.querySelectorAll("[data-ex]").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    setType(chip.dataset.exType);
+    $("queryInput").value = chip.dataset.ex;
+    runSearch();
+  });
+});
+$("navHistory").addEventListener("click", function(){ $("historyPanel").scrollIntoView({behavior:"smooth"}); });
+$("navPremium").addEventListener("click", function(){ $("premiumPanel").scrollIntoView({behavior:"smooth"}); });
+
+/* ================= validation ================= */
+function validate(type, raw){
+  var q = raw.trim();
+  if (!q) return "Pehle kuch likho, phir Search Karo dabao.";
+  if (type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(q))
+    return "Ye email sahi nahi lag raha. Poora email likho — jaise naam@gmail.com";
+  if (type === "phone"){
+    var digits = q.replace(/\D/g,"");
+    if (digits.length < 10 || digits.length > 15)
+      return "Phone number 10 digit ka hona chahiye (country code ke saath 12–13 digit chalega).";
+  }
+  if (type === "username" && cleanUsername(q).length < 2)
+    return "Username kam se kam 2 akshar ka likho.";
+  if (type === "name" && q.replace(/\s+/g,"").length < 3)
+    return "Poora naam likho, kam se kam 3 akshar.";
+  return null;
+}
+
+/* ================= search links ================= */
+function searchEngines(query, label, note){
+  var e = encodeURIComponent(query);
+  return [
+    {title:"Google — " + label, note:note, url:"https://www.google.com/search?q=" + e},
+    {title:"Bing — " + label, note:note, url:"https://www.bing.com/search?q=" + e},
+    {title:"DuckDuckGo — " + label, note:note, url:"https://duckduckgo.com/?q=" + e}
+  ];
+}
+function buildSearchLinks(type, query, username){
+  var links = [];
+  if (type === "username"){
+    links = links.concat(searchEngines('"' + username + '"', "exact username",
+      '"' + username + '" jahan bhi publicly likha hai'));
+    links.push({title:"Google — username + profiles", note:"Instagram, Facebook, YouTube jaise profiles ke liye",
+      url:"https://www.google.com/search?q=" + encodeURIComponent('"' + username + '" (site:instagram.com OR site:facebook.com OR site:youtube.com OR site:linkedin.com OR site:x.com)')});
+  } else if (type === "email"){
+    links = links.concat(searchEngines('"' + query + '"', "exact email",
+      "Ye email jahan bhi publicly likha hai — wahi se naam / profile mil sakta hai"));
+    links.push({title:"Google — email ka username", note:'"' + username + '" naam ke profiles',
+      url:"https://www.google.com/search?q=" + encodeURIComponent('"' + username + '" profile')});
+    links.push({title:"Gravatar profile", note:"Email se juda public avatar / profile (agar banaya ho)",
+      url:"https://gravatar.com/" + encodeURIComponent(username)});
+  } else if (type === "phone"){
+    var digits = query.replace(/\D/g,"");
+    var national = digits.length > 10 ? digits.slice(-10) : digits;
+    var intl = digits.length === 10 ? "91" + digits : digits;
+    var variants = ['"' + national + '"', '"+91' + national + '"', '"+91 ' + national + '"',
+                    '"0' + national + '"', '"' + national.slice(0,5) + " " + national.slice(5) + '"'];
+    links = links.concat(searchEngines(variants.join(" OR "), "number ke sab format",
+      "Number jis bhi format mein publicly likha ho — sab ek saath"));
+    links.push({title:"Google — number se email / naam", note:"Jahan number ke saath naam ya email public likha ho",
+      url:"https://www.google.com/search?q=" + encodeURIComponent('"' + national + '" (email OR contact OR naam OR name)')});
+    links.push({title:"WhatsApp par kholo", note:"wa.me link — number WhatsApp par hai ya nahi, khulne par pata chalega",
+      url:"https://wa.me/" + intl});
+    links.push({title:"Telegram par kholo", note:"Number se Telegram profile (agar privacy setting allow kare)",
+      url:"https://t.me/+" + intl});
+    links.push({title:"Truecaller search", note:"Public naam jo is number par report hua hai",
+      url:"https://www.truecaller.com/search/in/" + national});
+  } else if (type === "name"){
+    links = links.concat(searchEngines('"' + query + '"', "exact naam",
+      '"' + query + '" jahan bhi publicly aaya hai'));
+    links.push({title:"Google — naam ke social profiles", note:"Instagram, Facebook, LinkedIn, YouTube profiles",
+      url:"https://www.google.com/search?q=" + encodeURIComponent('"' + query + '" (site:instagram.com OR site:facebook.com OR site:linkedin.com OR site:youtube.com)')});
+    links.push({title:"Google — naam + email / phone", note:"Jahan naam ke saath contact public likha ho",
+      url:"https://www.google.com/search?q=" + encodeURIComponent('"' + query + '" (email OR phone OR contact)')});
+  }
+  return links;
+}
+
+/* ================= platform results ================= */
+function buildResults(username){
+  return PLATFORMS.map(function(p){
+    return {
+      platform:p.name, cat:p.cat, color:p.color, api:p.api || null,
+      username:username,
+      url:p.url.replace("{u}", encodeURIComponent(username)),
+      status:"check",            // ok | check | no
+      detail:""
+    };
+  });
+}
+function statusLabel(s){
+  return s === "ok" ? "Confirm mila" : (s === "no" ? "Nahi mila" : "Link kholkar dekho");
+}
+
+function renderResults(){
+  var cur = state.current; if (!cur) return;
+  var fStatus = $("filterStatus").value, fCat = $("filterCat").value,
+      fText = $("filterText").value.trim().toLowerCase(), sort = $("sortSel").value;
+  var rows = cur.results.filter(function(r){
+    if (fStatus !== "all" && r.status !== fStatus) return false;
+    if (fCat !== "all" && r.cat !== fCat) return false;
+    if (fText && r.platform.toLowerCase().indexOf(fText) === -1) return false;
+    return true;
+  });
+  var rank = {ok:0, check:1, no:2};
+  rows.sort(function(a,b){
+    if (sort === "az") return a.platform.localeCompare(b.platform);
+    if (sort === "cat") return a.cat.localeCompare(b.cat) || a.platform.localeCompare(b.platform);
+    return rank[a.status] - rank[b.status] || a.platform.localeCompare(b.platform);
+  });
+  $("resultsGrid").innerHTML = rows.map(cardHTML).join("");
+  $("noResults").classList.toggle("hidden", rows.length > 0);
+  var ok = cur.results.filter(function(r){return r.status==="ok";}).length;
+  var no = cur.results.filter(function(r){return r.status==="no";}).length;
+  $("countNote").textContent = rows.length + " dikh rahe hain · " + ok + " confirm mile" + (no ? " · " + no + " confirm nahi mile" : "");
+}
+function cardHTML(r){
+  return '<article class="card' + (r.status==="ok" ? " confirmed" : "") + '">' +
+    '<div class="card-top"><span class="mono-mark" style="background:' + esc(r.color) + '">' + esc(r.platform.charAt(0)) + '</span>' +
+    '<span><b>' + esc(r.platform) + '</b><small>' + esc(r.cat) + '</small></span></div>' +
+    '<div class="uname mono">@' + esc(r.username) + '</div>' +
+    (r.detail ? '<div class="detail">' + esc(r.detail) + '</div>' : '') +
+    '<span class="pill ' + r.status + '">' + statusLabel(r.status) + '</span>' +
+    '<a class="open" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">Profile kholo ↗</a>' +
+  '</article>';
+}
+["filterStatus","filterCat","sortSel"].forEach(function(id){ $(id).addEventListener("change", renderResults); });
+$("filterText").addEventListener("input", renderResults);
+
+/* ================= API confirmers ================= */
+function markResult(cur, api, status, detail){
+  var r = cur.results.filter(function(x){ return x.api === api; })[0];
+  if (r){ r.status = status; if (detail) r.detail = detail; }
+}
+function checkGitHub(cur, username){
+  return fetchJSON("https://api.github.com/users/" + encodeURIComponent(username)).then(function(j){
+    if (j.__status === 404){ markResult(cur,"github","no","GitHub par ye username nahi hai."); return null; }
+    if (j.__status !== 200){ return null; } // rate limit etc — link check hi rahega
+    var bits = [];
+    if (j.name) bits.push(j.name);
+    if (j.followers != null) bits.push(fmtNum(j.followers) + " followers");
+    if (j.public_repos != null) bits.push(j.public_repos + " repos");
+    markResult(cur,"github","ok",bits.join(" · "));
+    return j;
+  });
+}
+function checkGitLab(cur, username){
+  return fetchJSON("https://gitlab.com/api/v4/users?username=" + encodeURIComponent(username)).then(function(j){
+    if (Array.isArray(j)){
+      if (j.length && j[0].username && j[0].username.toLowerCase() === username.toLowerCase()){
+        markResult(cur,"gitlab","ok", j[0].name || "");
+        return j[0];
+      }
+      markResult(cur,"gitlab","no","GitLab par ye username nahi hai.");
+    }
+    return null;
+  });
+}
+function checkHN(cur, username){
+  return fetchJSON("https://hacker-news.firebaseio.com/v0/user/" + encodeURIComponent(username) + ".json").then(function(j){
+    if (j && j.id){
+      markResult(cur,"hn","ok", (j.karma != null ? j.karma + " karma" : ""));
+      return j;
+    }
+    if (j && j.__status === 200 && !j.id) markResult(cur,"hn","no","Hacker News par ye username nahi hai.");
+    return null;
+  });
+}
+function checkDevTo(cur, username){
+  return fetchJSON("https://dev.to/api/users/by_username?url=" + encodeURIComponent(username)).then(function(j){
+    if (j && j.__status === 200 && j.username){
+      markResult(cur,"devto","ok", j.name || "");
+      return j;
+    }
+    if (j && j.__status === 404) markResult(cur,"devto","no","Dev.to par ye username nahi hai.");
+    return null;
+  });
+}
+function sha256Hex(text){
+  if (!(window.crypto && crypto.subtle)) return Promise.resolve(null);
+  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+    return Array.prototype.map.call(new Uint8Array(buf), function(b){
+      return ("0" + b.toString(16)).slice(-2);
+    }).join("");
+  }).catch(function(){ return null; });
+}
+function checkGravatar(email){
+  return sha256Hex(email.trim().toLowerCase()).then(function(hash){
+    if (!hash) return null;
+    return new Promise(function(resolve){
+      var img = new Image();
+      img.onload = function(){ resolve({hash:hash, avatar:"https://gravatar.com/avatar/" + hash + "?s=256&d=404"}); };
+      img.onerror = function(){ resolve({hash:hash, avatar:null}); };
+      img.src = "https://gravatar.com/avatar/" + hash + "?s=256&d=404";
+    });
+  });
+}
+
+/* ================= profile card ================= */
+function renderProfile(cur){
+  var p = cur.profile;
+  $("profilePanel").classList.remove("hidden");
+  $("avatarSlot").innerHTML = p.avatar
+    ? '<img class="avatar" src="' + esc(p.avatar) + '" alt="' + esc(p.name || cur.query) + ' ka profile photo" />'
+    : '<div class="avatar-fallback" aria-hidden="true">' + esc((p.name || cur.query || "?").trim().charAt(0).toUpperCase()) + '</div>';
+  $("profileName").textContent = p.name || cur.query;
+  $("profileHandle").textContent = cur.type === "username" ? "@" + cur.username
+    : (TYPE_LABEL[cur.type] + ": " + cur.query);
+  $("profileBio").textContent = p.bio || "";
+  $("profileBio").style.display = p.bio ? "" : "none";
+
+  function fact(label, value){
+    return '<div class="fact"><span>' + esc(label) + '</span>' +
+      (value ? '<b>' + esc(value) + '</b>' : '<b class="notfound">Publicly nahi mila</b>') + '</div>';
+  }
+  var facts = "";
+  if (cur.type === "phone"){
+    var digits = cur.query.replace(/\D/g,"");
+    var national = digits.length > 10 ? digits.slice(-10) : digits;
+    facts += fact("Number", "+91 " + national.slice(0,5) + " " + national.slice(5));
+    facts += fact("Dusre format", "0" + national + " · " + national);
+    facts += fact("Naam / Email", null);
+    facts += fact("Kahan milega", "Neeche WhatsApp, Truecaller aur Google search kholo — number public hoga to wahi dikhega");
+    $("profileFacts").innerHTML = facts;
+    return;
+  }
+  facts += fact("Naam", p.name);
+  facts += fact("Username", cur.username ? "@" + cur.username : null);
+  facts += fact("Email (public)", p.email || (cur.type === "email" ? cur.query : null));
+  facts += fact("Phone (public)", cur.type === "phone" ? cur.query : null);
+  facts += fact("Location", p.location);
+  facts += fact("Website", p.website);
+  facts += fact("Company / Kaam", p.company);
+  facts += fact("Followers (GitHub)", p.followers != null ? fmtNum(p.followers) : null);
+  facts += fact("Profile kab bana (GitHub)", p.joined);
+  facts += fact("Dusra username mila", p.otherUsername ? "@" + p.otherUsername : null);
+  $("profileFacts").innerHTML = facts;
+}
+
+/* ================= deep search ================= */
+function renderDeep(cur){
+  var deepOn = $("deepToggle").checked;
+  if (!cur.deep.length){ $("deepPanel").classList.add("hidden"); return; }
+  $("deepPanel").classList.remove("hidden");
+  $("deepLayers").innerHTML = cur.deep.map(function(layer, i){
+    var chips = (layer.items || []).map(function(it){
+      return '<button class="deep-chip" type="button" data-deep-type="' + esc(it.type) +
+             '" data-deep-q="' + esc(it.query) + '">' + esc(it.label) + ' → search karo</button>';
+    }).join("");
+    return '<div class="layer"><span class="ln">L' + (i+1) + '</span><div>' +
+      '<b>' + esc(layer.title) + '</b><p>' + esc(layer.note) + '</p>' +
+      (chips ? '<div class="deep-chips">' + chips + '</div>' : '') + '</div></div>';
+  }).join("");
+  $("deepLayers").querySelectorAll("[data-deep-q]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      setType(btn.dataset.deepType);
+      $("queryInput").value = btn.dataset.deepQ;
+      runSearch();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  });
+  if (!deepOn){
+    $("deepExtra").innerHTML = '<p class="sub" style="margin-top:12px">Deep Search band hai — upar wala switch on karne se mili hui pehchan apne aap aage search hogi.</p>';
+  }
+}
+function runDeep(cur, gh){
+  cur.deep = [{
+    title:"Layer 1 — tumhari search",
+    note:TYPE_LABEL[cur.type] + ': "' + cur.query + '"' +
+      (cur.username && cur.type !== "username" ? ' → username "@' + cur.username + '" nikal kar ' + PLATFORMS.length + ' platforms check hue.' : ' → ' + PLATFORMS.length + ' platforms check hue.'),
+    items:[]
+  }];
+  var found = [];
+  if (gh){
+    if (gh.twitter_username && gh.twitter_username.toLowerCase() !== (cur.username||"").toLowerCase())
+      found.push({type:"username", query:gh.twitter_username, label:"X username @" + gh.twitter_username, kind:"username"});
+    if (gh.name && cur.type !== "name")
+      found.push({type:"name", query:gh.name, label:"Naam: " + gh.name, kind:"name"});
+    if (gh.blog){
+      var domain = gh.blog.replace(/^https?:\/\//i,"").replace(/\/.*$/,"");
+      if (domain) found.push({type:"name", query:domain, label:"Website: " + domain, kind:"website"});
+    }
+    if (gh.email && cur.type !== "email")
+      found.push({type:"email", query:gh.email, label:"Public email: " + gh.email, kind:"email"});
+  }
+  if (cur.type === "email")
+    found.push({type:"username", query:cur.username, label:"Email ka username @" + cur.username, kind:"username"});
+
+  if (cur.type === "name" || cur.type === "email"){
+    var variants = cur.type === "name" ? nameVariants(cur.query) : [cur.username];
+    var variantJobs = variants.slice(0,6).map(function(v){
+      return fetchJSON("https://api.github.com/users/" + encodeURIComponent(v)).then(function(j){
+        return {v:v, exists:j && j.__status===200, name:j && j.name, location:j && j.location};
+      });
+    });
+    return Promise.all(variantJobs.concat([githubNameSearch(cur)])).then(function(out){
+      var ghSearch = out[out.length-1];
+      var vres = out.slice(0, out.length-1);
+      var exist = vres.filter(function(r){ return r.exists; });
+      cur.deep.push({
+        title:"Layer 2 — username ke saare roop check hue",
+        note:"Naam se bane " + vres.length + " username GitHub par check hue. " +
+          (exist.length ? exist.length + " exist karte hain: " + exist.map(function(r){return "@"+r.v+(r.name?" ("+r.name+(r.location?", "+r.location:"")+")":"");}).join(", ") + ". Kisi par click karke uski full 100+ platform search chalao."
+                        : "GitHub par inmein se koi nahi mila — baaki platforms ke links upar ready hain."),
+        items:exist.map(function(r){ return {type:"username", query:r.v, label:"@"+r.v+" ki full search"}; })
+      });
+      if (ghSearch && ghSearch.total){
+        cur.deep.push({
+          title:"Layer 3 — GitHub par is " + (cur.type==="email"?"email":"naam") + " ke " + ghSearch.total + " account",
+          note:"GitHub search mein mile account: " + ghSearch.items.map(function(i){return "@"+i.login;}).join(", ") + ". Sahi wala pehchankar uski full search chalao.",
+          items:ghSearch.items.slice(0,5).map(function(i){ return {type:"username", query:i.login, label:"@"+i.login}; })
+        });
+      } else if (cur.type === "email") {
+        cur.deep.push({
+          title:"Layer 3 — email GitHub par public nahi hai",
+          note:"Ye email kisi GitHub account par publicly nahi likha. Upar Google exact-email search se dekho email kahin aur public hai ya nahi — na mile to matlab email private hai.",
+          items:[]
+        });
+      }
+      renderDeep(cur);
+    });
+  }
+  if (!found.length){
+    cur.deep.push({
+      title:"Layer 2 — kuch naya nahi mila",
+      note:"Public profile mein dusra username, naam ya website nahi mila, isliye aage ki layer khaali hai. Neeche wale public search links se aur mentions mil sakte hain.",
+      items:[]
+    });
+    renderDeep(cur);
+    return Promise.resolve();
+  }
+  cur.deep.push({
+    title:"Layer 2 — profile se mili nayi pehchan",
+    note:"Ye jaankari public profile se mili hai (source: GitHub / email). " +
+      ($("deepToggle").checked ? "Deep Search on hai, isliye naye username ke profiles neeche apne aap check ho gaye." : "Chip dabakar inki alag search chala sakte ho."),
+    items:found
+  });
+  renderDeep(cur);
+
+  if (!$("deepToggle").checked) return Promise.resolve();
+  var newUser = found.filter(function(f){ return f.kind === "username" && f.query.toLowerCase() !== (cur.username||"").toLowerCase(); })[0];
+  if (!newUser) return Promise.resolve();
+
+  /* Layer 3: naye username ke platform links + GitHub confirm */
+  var layer2Results = buildResults(newUser.query);
+  var fakeCur = {results:layer2Results};
+  return checkGitHub(fakeCur, newUser.query).then(function(gh2){
+    var extra = "";
+    if (gh2 && gh2.name){
+      cur.deep.push({
+        title:"Layer 3 — @" + newUser.query + " se mila",
+        note:"GitHub par @" + newUser.query + " ka naam \"" + gh2.name + "\" hai" +
+          (gh2.location ? ", location " + gh2.location : "") + ".",
+        items:[{type:"name", query:gh2.name, label:"Naam: " + gh2.name}]
+      });
+      renderDeep(cur);
+    }
+    extra = '<h3 style="margin:18px 0 6px;font-size:1.02rem">Layer 2 ke profiles — @' + esc(newUser.query) + '</h3>' +
+      '<p class="sub">Deep Search ne ye username apne aap check kiya. Confirm wala upar, baaki link kholkar dekho.</p>' +
+      '<div class="grid">' + layer2Results
+        .slice().sort(function(a,b){ var r={ok:0,check:1,no:2}; return r[a.status]-r[b.status] || a.platform.localeCompare(b.platform); })
+        .map(cardHTML).join("") + '</div>';
+    $("deepExtra").innerHTML = extra;
+    cur.deepResults = layer2Results;
+  });
+}
+
+/* ================= history ================= */
+var HIST_KEY = "people-search-history-v1";
+function loadHistory(){
+  try { return JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch(e){ return []; }
+}
+function saveHistory(list){
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0,30))); } catch(e){}
+}
+function addHistory(type, query){
+  var list = loadHistory().filter(function(h){ return !(h.type === type && h.query.toLowerCase() === query.toLowerCase()); });
+  list.unshift({type:type, query:query, at:Date.now()});
+  saveHistory(list); renderHistory();
+}
+function renderHistory(){
+  var list = loadHistory();
+  $("clearHistory").classList.toggle("hidden", !list.length);
+  if (!list.length){
+    $("historyList").innerHTML = '<p class="sub" style="margin:0">Abhi koi search nahi hui. Pehli search karte hi yahan dikhegi.</p>';
+    return;
+  }
+  $("historyList").innerHTML = list.map(function(h, i){
+    var when = new Date(h.at).toLocaleString("en-IN", {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"});
+    return '<div class="hist-item"><span class="pill check">' + esc(TYPE_LABEL[h.type] || h.type) + '</span>' +
+      '<span><span class="q">' + esc(h.query) + '</span><br><span class="meta">' + esc(when) + '</span></span>' +
+      '<span class="spacer"></span>' +
+      '<button class="smallbtn" type="button" data-hist-run="' + i + '">Dobara search</button>' +
+      '<button class="smallbtn danger" type="button" data-hist-del="' + i + '">Hatao</button></div>';
+  }).join("");
+  $("historyList").querySelectorAll("[data-hist-run]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var h = loadHistory()[+btn.dataset.histRun]; if (!h) return;
+      setType(h.type); $("queryInput").value = h.query; runSearch();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  });
+  $("historyList").querySelectorAll("[data-hist-del]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var list2 = loadHistory(); list2.splice(+btn.dataset.histDel, 1);
+      saveHistory(list2); renderHistory();
+    });
+  });
+}
+$("clearHistory").addEventListener("click", function(){ saveHistory([]); renderHistory(); });
+
+/* ================= export ================= */
+function reportText(cur){
+  var p = cur.profile, lines = [];
+  lines.push("PEOPLE SEARCH LIVE — REPORT");
+  lines.push("Search: " + TYPE_LABEL[cur.type] + " = " + cur.query);
+  lines.push("Date: " + new Date(cur.date).toLocaleString("en-IN"));
+  lines.push("");
+  lines.push("PROFILE CARD (jo publicly mila)");
+  lines.push("Naam: " + (p.name || "Publicly nahi mila"));
+  lines.push("Username: " + (cur.username ? "@" + cur.username : "Publicly nahi mila"));
+  lines.push("Email (public): " + (p.email || (cur.type === "email" ? cur.query : "Publicly nahi mila")));
+  lines.push("Phone (public): " + (cur.type === "phone" ? cur.query : "Publicly nahi mila"));
+  lines.push("Location: " + (p.location || "Publicly nahi mila"));
+  lines.push("Website: " + (p.website || "Publicly nahi mila"));
+  if (p.bio) lines.push("Bio: " + p.bio);
+  lines.push("");
+  lines.push("PLATFORMS (" + cur.results.length + ")");
+  cur.results.forEach(function(r){
+    lines.push("- " + r.platform + " (@" + r.username + ") — " + statusLabel(r.status) +
+      (r.detail ? " — " + r.detail : "") + " — " + r.url);
+  });
+  if (cur.deepResults && cur.deepResults.length){
+    lines.push("");
+    lines.push("DEEP SEARCH LAYER 2 (@" + cur.deepResults[0].username + ")");
+    cur.deepResults.forEach(function(r){
+      lines.push("- " + r.platform + " — " + statusLabel(r.status) + " — " + r.url);
+    });
+  }
+  lines.push("");
+  lines.push("PUBLIC SEARCH LINKS");
+  cur.links.forEach(function(l){ lines.push("- " + l.title + " — " + l.url); });
+  lines.push("");
+  lines.push("Note: Sirf publicly available information. 'Link kholkar dekho' matlab profile confirm nahi hua, link kholkar khud check karo.");
+  return lines.join("\n");
+}
+function download(filename, content, mime){
+  var blob = new Blob([content], {type:mime});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function fileBase(cur){
+  return "people-search-" + (cur.username || cur.query).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+}
+function makePdfBlob(text){
+  /* Chhota sa asli PDF generator — bina kisi library ke, har jagah chalega */
+  var clean = text.replace(/[^\x20-\x7E\n]/g, "-");
+  var lines = [];
+  clean.split("\n").forEach(function(line){
+    if (!line) { lines.push(""); return; }
+    while (line.length > 96) {
+      var cut = line.lastIndexOf(" ", 96);
+      if (cut < 40) cut = 96;
+      lines.push(line.slice(0, cut));
+      line = "  " + line.slice(cut).replace(/^\s+/, "");
+    }
+    lines.push(line);
+  });
+  var perPage = 46, pages = [];
+  for (var i = 0; i < lines.length; i += perPage) pages.push(lines.slice(i, i + perPage));
+  if (!pages.length) pages.push([""]);
+  function escPdf(t){ return t.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)"); }
+  var objects = [];
+  objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+  var kids = pages.map(function(_, i){ return (4 + i*2) + " 0 R"; }).join(" ");
+  objects[2] = "<< /Type /Pages /Kids [" + kids + "] /Count " + pages.length + " >>";
+  objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>";
+  pages.forEach(function(pageLines, i){
+    var content = "BT /F1 9.5 Tf 42 800 Td 14.5 TL " +
+      pageLines.map(function(l){ return "(" + escPdf(l) + ") Tj T*"; }).join(" ") + " ET";
+    objects[4 + i*2] = "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] " +
+      "/Resources << /Font << /F1 3 0 R >> >> /Contents " + (5 + i*2) + " 0 R >>";
+    objects[5 + i*2] = "<< /Length " + content.length + " >>\nstream\n" + content + "\nendstream";
+  });
+  var pdf = "%PDF-1.4\n", offsets = [];
+  for (var n = 1; n < objects.length; n++){
+    offsets[n] = pdf.length;
+    pdf += n + " 0 obj\n" + objects[n] + "\nendobj\n";
+  }
+  var xrefPos = pdf.length, count = objects.length;
+  pdf += "xref\n0 " + count + "\n0000000000 65535 f \n";
+  for (var m = 1; m < count; m++){
+    pdf += ("0000000000" + offsets[m]).slice(-10) + " 00000 n \n";
+  }
+  pdf += "trailer\n<< /Size " + count + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+  return new Blob([pdf], {type:"application/pdf"});
+}
+$("expPdf").addEventListener("click", function(){
+  var cur = state.current; if (!cur) return;
+  var blob = makePdfBlob(reportText(cur));
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fileBase(cur) + ".pdf";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+  toast("PDF download ho gaya.");
+});
+$("expCsv").addEventListener("click", function(){
+  var cur = state.current; if (!cur) return;
+  function cell(v){ return '"' + String(v == null ? "" : v).replace(/"/g,'""') + '"'; }
+  var rows = [["Platform","Category","Username","Status","Detail","URL"]];
+  cur.results.forEach(function(r){ rows.push([r.platform, r.cat, "@"+r.username, statusLabel(r.status), r.detail, r.url]); });
+  (cur.deepResults || []).forEach(function(r){ rows.push([r.platform+" (Deep L2)", r.cat, "@"+r.username, statusLabel(r.status), r.detail, r.url]); });
+  download(fileBase(cur) + ".csv", rows.map(function(r){ return r.map(cell).join(","); }).join("\n"), "text/csv");
+  toast("CSV download ho gaya.");
+});
+$("expJson").addEventListener("click", function(){
+  var cur = state.current; if (!cur) return;
+  download(fileBase(cur) + ".json", JSON.stringify({
+    search:{type:cur.type, query:cur.query, username:cur.username, date:new Date(cur.date).toISOString()},
+    profile:cur.profile,
+    platforms:cur.results.map(function(r){ return {platform:r.platform, category:r.cat, username:r.username, status:statusLabel(r.status), detail:r.detail, url:r.url}; }),
+    deepLayer2:(cur.deepResults || []).map(function(r){ return {platform:r.platform, username:r.username, status:statusLabel(r.status), url:r.url}; }),
+    publicSearchLinks:cur.links
+  }, null, 2), "application/json");
+  toast("JSON download ho gaya.");
+});
+$("expTxt").addEventListener("click", function(){
+  var cur = state.current; if (!cur) return;
+  download(fileBase(cur) + ".txt", reportText(cur), "text/plain");
+  toast("Text report download ho gayi.");
+});
+$("expCopy").addEventListener("click", function(){
+  var cur = state.current; if (!cur) return;
+  var text = reportText(cur);
+  function done(){ toast("Report copy ho gayi — kahin bhi paste kar do."); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+});
+function fallbackCopy(text){
+  var ta = document.createElement("textarea");
+  ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); } catch(e){}
+  ta.remove();
+}
+
+/* ================= phone cards / summary / variants ================= */
+function phoneCards(query){
+  var digits = query.replace(/\D/g,"");
+  var national = digits.length > 10 ? digits.slice(-10) : digits;
+  var intl = digits.length === 10 ? "91" + digits : digits;
+  function card(platform, cat, color, detail, url){
+    return {platform:platform, cat:cat, color:color, api:null, username:"+" + intl,
+            url:url, status:"check", detail:detail};
+  }
+  return [
+    card("WhatsApp","Phone Check","#25d366","Number WhatsApp par hai ya nahi — link khulte hi chat screen / profile photo se pata chalega.","https://wa.me/" + intl),
+    card("Telegram","Phone Check","#229ed9","Number se Telegram profile (agar uski privacy setting allow kare).","https://t.me/+" + intl),
+    card("Truecaller","Phone Check","#0087ff","Is number par public report hua naam yahan dikhta hai.","https://www.truecaller.com/search/in/" + national),
+    card("Google — exact number","Public Search","#4285f4",'Number ke sab format ek saath: "' + national + '", "+91 ' + national + '", "0' + national + '"',"https://www.google.com/search?q=" + encodeURIComponent('"' + national + '" OR "+91' + national + '" OR "+91 ' + national + '" OR "0' + national + '"')),
+    card("Google — number se naam / email","Public Search","#4285f4","Jahan number ke saath naam ya email publicly likha ho, wahi result aayega.","https://www.google.com/search?q=" + encodeURIComponent('"' + national + '" (email OR contact OR name OR naam)')),
+    card("Bing — exact number","Public Search","#008373","Bing par number ke public mentions.","https://www.bing.com/search?q=" + encodeURIComponent('"' + national + '"')),
+    card("DuckDuckGo — exact number","Public Search","#de5833","DuckDuckGo par number ke public mentions.","https://duckduckgo.com/?q=" + encodeURIComponent('"' + national + '"')),
+    card("JustDial par number","Indian Sites","#f26522","Business listing mein ye number public hai to yahan milega.","https://www.justdial.com/search?q=" + national),
+    card("OLX par number","Indian Sites","#002f34","OLX ads mein ye number public likha hai to yahan milega.","https://www.olx.in/items/q-" + national),
+    card("IndiaMART par number","Indian Sites","#2e3192","Seller listing mein number public hai to yahan milega.","https://dir.indiamart.com/search.mp?ss=" + national)
+  ];
+}
+function updateSummary(cur){
+  var ok = cur.results.filter(function(r){return r.status==="ok";}).length;
+  var no = cur.results.filter(function(r){return r.status==="no";}).length;
+  var check = cur.results.filter(function(r){return r.status==="check";}).length;
+  $("summaryPanel").classList.remove("hidden");
+  var title, text, items = [];
+  if (cur.type === "phone"){
+    title = "Phone search ka result — khaali nahi hai";
+    text = "Number kahin publicly likha hoga tabhi naam/email milega. Neeche har woh jagah ek-click mein khulti hai jahan number se pehchan mil sakti hai — WhatsApp, Telegram, Truecaller aur search engines.";
+    items = ["✓ Number ke sab format check ke liye taiyaar (+91, 0 wala, space wala)",
+             "✓ WhatsApp / Telegram / Truecaller direct links",
+             "✓ Google / Bing / DuckDuckGo exact-match search",
+             "✓ JustDial / OLX / IndiaMART par number search",
+             "ℹ Agar in sab mein kuch na mile, matlab number internet par publicly likha hi nahi hai — ye bhi ek pakka result hai, privacy ke liye achhi baat hai."];
+  } else {
+    title = ok > 0 ? ok + " profile confirm mile ✓" : "Result taiyaar hai — links kholkar confirm karo";
+    text = cur.results.length + " platforms check hue: " + ok + " confirm mile, " +
+      (no ? no + " confirm nahi mile, " : "") + check + " ke direct profile links ready hain. " +
+      (ok === 0 ? "Confirm wala profile nahi mila — ho sakta hai username alag ho, ya browser ne confirm-check roka ho. Isliye har platform ka seedha link diya hai, ek click mein sach dikh jayega." : "");
+    items = ["✓ " + cur.results.length + " platforms ke profile links bane (Indian sites samet)",
+             "✓ GitHub, GitLab, Hacker News, Dev.to par confirm-check hua" + (cur.type==="email" ? ", Gravatar bhi" : ""),
+             "✓ Google / Bing / DuckDuckGo exact-match public search links",
+             "✓ Deep Search: mili hui nayi pehchan aage check hui (neeche dekho)"];
+  }
+  $("summaryTitle").textContent = title;
+  $("summaryText").textContent = text;
+  $("checkedList").innerHTML = items.map(function(i){ return "<div>" + esc(i) + "</div>"; }).join("");
+}
+function nameVariants(name){
+  var parts = name.trim().toLowerCase().replace(/[^a-z\s]/g,"").split(/\s+/).filter(Boolean);
+  if (parts.length < 2) return [parts.join("")];
+  var f = parts[0], l = parts[parts.length-1];
+  var all = [f+l, f+"-"+l, f+"."+l, f+"_"+l, l+f, f+l.charAt(0), f.charAt(0)+l, "its"+f, f+"official"];
+  return all.filter(function(v,i){ return all.indexOf(v)===i; });
+}
+function githubNameSearch(cur){
+  var q = cur.type === "email"
+    ? encodeURIComponent(cur.query) + "+in%3Aemail"
+    : encodeURIComponent(cur.query) + "+in%3Aname";
+  return fetchJSON("https://api.github.com/search/users?q=" + q + "&per_page=8").then(function(j){
+    if (!j || j.__status !== 200 || !j.items) return null;
+    return {total:j.total_count, items:j.items};
+  });
+}
+
+/* ================= main search ================= */
+function runSearch(){
+  if (state.searching) return;
+  var raw = $("queryInput").value;
+  var problem = validate(state.type, raw);
+  if (problem){ showErr(problem); return; }
+  hideErr();
+  state.searching = true;
+  setProgress(true, "Profiles check ho rahe hain…");
+
+  var query = raw.trim();
+  var username = null;
+  if (state.type === "username") username = cleanUsername(query);
+  else if (state.type === "email") username = cleanUsername(query.split("@")[0]);
+  else if (state.type === "name") username = slugFromName(query);
+  /* phone: username nahi hota — platform links number se nahi bante */
+
+  var cur = {
+    type:state.type, query:query, username:username, date:Date.now(),
+    profile:{}, results: username ? buildResults(username) : phoneCards(query),
+    links:buildSearchLinks(state.type, query, username),
+    deep:[], deepResults:null
+  };
+  state.current = cur;
+  addHistory(cur.type, cur.query);
+
+  /* results panel turant dikhao, confirm baad mein update honge */
+  $("howPanel").classList.add("hidden");
+  $("deepExtra").innerHTML = "";
+  if (cur.type === "phone"){
+    $("resultsPanel").classList.remove("hidden");
+    $("resultsTitle").textContent = "Number se pehchan — ek-click checks";
+    $("resultsSub").textContent = "Har card ek asal check hai. WhatsApp/Telegram/Truecaller kholo, aur search engines par dekho number kahin publicly likha hai ya nahi.";
+  } else if (username){
+    $("resultsPanel").classList.remove("hidden");
+    $("resultsTitle").textContent = cur.type === "username"
+      ? "@" + username + " ke profiles"
+      : (cur.type === "email" ? "Email ke username @" + username + " ke profiles"
+         : "Naam se bane username @" + username + " ke profiles");
+    $("resultsSub").textContent = cur.type === "username"
+      ? PLATFORMS.length + " platforms par ye username check hua. Jo browser se confirm hua wo 'Confirm mila' hai, baaki ke direct links hain — kholkar khud dekho."
+      : "Ye username " + (cur.type === "email" ? "email se nikala gaya hai" : "naam ko jodkar banaya gaya hai") +
+        " — is naam ke profiles kisi aur ke bhi ho sakte hain, isliye har link kholkar confirm karo.";
+  }
+  $("linksPanel").classList.remove("hidden");
+  $("linksList").innerHTML = cur.links.map(function(l){
+    return '<a class="slink" href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' +
+      '<span><b>' + esc(l.title) + '</b><span>' + esc(l.note) + '</span></span><span class="go">↗</span></a>';
+  }).join("");
+  $("exportPanel").classList.remove("hidden");
+  updateSummary(cur);
+  renderProfile(cur);
+  renderResults();
+
+  var jobs = [];
+  var ghPromise = Promise.resolve(null);
+  if (username){
+    ghPromise = checkGitHub(cur, username);
+    jobs.push(ghPromise);
+    jobs.push(checkGitLab(cur, username));
+    jobs.push(checkHN(cur, username));
+    jobs.push(checkDevTo(cur, username));
+  }
+  var gravPromise = cur.type === "email" ? checkGravatar(query) : Promise.resolve(null);
+  jobs.push(gravPromise);
+
+  Promise.all(jobs).then(function(out){
+    var gh = out[0], grav = out[out.length - 1];
+    if (gh){
+      cur.profile.name = gh.name || cur.profile.name;
+      cur.profile.bio = gh.bio || cur.profile.bio;
+      cur.profile.avatar = gh.avatar_url || cur.profile.avatar;
+      cur.profile.location = gh.location || null;
+      cur.profile.website = gh.blog || null;
+      cur.profile.company = gh.company || null;
+      cur.profile.email = gh.email || null;
+      cur.profile.followers = gh.followers;
+      cur.profile.joined = gh.created_at ? new Date(gh.created_at).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}) : null;
+      cur.profile.otherUsername = gh.twitter_username || null;
+    }
+    if (grav && grav.avatar && !cur.profile.avatar) cur.profile.avatar = grav.avatar;
+    if (cur.type === "name" && !cur.profile.name) cur.profile.name = query;
+    renderProfile(cur);
+    renderResults();
+    updateSummary(cur);
+    return runDeep(cur, gh);
+  }).then(function(){
+    renderResults();
+    setProgress(false);
+    state.searching = false;
+    $("summaryPanel").scrollIntoView({behavior:"smooth", block:"start"});
+  }).catch(function(){
+    setProgress(false);
+    state.searching = false;
+  });
+}
+$("searchForm").addEventListener("submit", function(e){ e.preventDefault(); runSearch(); });
+
+/* ================= init ================= */
+(function init(){
+  var cats = [];
+  PLATFORMS.forEach(function(p){ if (cats.indexOf(p.cat) === -1) cats.push(p.cat); });
+  $("filterCat").innerHTML = '<option value="all">Sab category</option>' +
+    cats.map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("");
+  renderHistory();
+  $("platformCount").textContent = PLATFORMS.length + "+";
+  setType("username");
+})();
+</script>
+</body>
+</html>
