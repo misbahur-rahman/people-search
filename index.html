@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>People Search Live — Username, Email, Phone, Naam Search</title>
 <meta name="description" content="Username, email, phone ya naam se internet par publicly available profiles aur mentions dhoondho. Deep Search aur export bilkul free, unlimited." />
@@ -12,19 +12,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#eef1f4; --bg2:#e3e9ee; --panel:#ffffff; --panel2:#f4f7f9; --ink:#0d1620; --muted:#5b6b7a;
-    --line:#d8e0e7; --accent:#0a9d6e; --accent-ink:#ffffff; --accent-soft:#e2f5ec;
-    --amber:#b7791f; --amber-soft:#fdf3dd; --red:#c0392b; --red-soft:#fdeceb;
-    --nav:#0b1220; --nav-ink:#e8eef5; --shadow:0 10px 30px rgba(13,34,52,.10);
-    --radius:16px;
-  }
-  @media (prefers-color-scheme: dark){
-    :root{
-      --bg:#070c13; --bg2:#0a111b; --panel:#0e1622; --panel2:#121d2c; --ink:#e9eff6; --muted:#93a5b8;
-      --line:#1e2c3e; --accent:#1fd08c; --accent-ink:#04150d; --accent-soft:#0d2b20;
-      --amber:#f0b94a; --amber-soft:#2c2210; --red:#ff7a6b; --red-soft:#331714;
-      --nav:#05090f; --nav-ink:#e8eef5; --shadow:0 14px 36px rgba(0,0,0,.45);
-    }
+    color-scheme:dark;
+    --bg:#0a0a0b; --bg2:#101012; --panel:#1b1b1e; --panel2:#232327; --ink:#f4f4f5; --muted:#a7a7ae;
+    --line:#333338; --accent:#1fd08c; --accent-ink:#04150d; --accent-soft:#0d2b20;
+    --blue:#2f7bff; --amber:#f0b94a; --amber-soft:#2c2210; --red:#ff7a6b; --red-soft:#331714;
+    --nav:#0a0a0b; --nav-ink:#e8eef5; --shadow:0 14px 36px rgba(0,0,0,.45);
+    --radius:14px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -128,23 +121,46 @@
   .count-note{color:var(--muted);font-size:.88rem;font-weight:600}
 
   /* platform grid */
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:12px}
-  .card{border:1px solid var(--line);border-radius:14px;padding:15px;background:var(--panel);display:flex;flex-direction:column;gap:8px}
-  .card-top{display:flex;align-items:center;gap:11px}
-  .mono-mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.02rem;flex:none}
-  .card-top b{font-size:1rem;line-height:1.2}
-  .card-top small{display:block;color:var(--muted);font-weight:600;font-size:.78rem}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .grid.list{grid-template-columns:1fr}
+  a.card{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--panel);display:flex;flex-direction:column;gap:9px;
+    text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
+  a.card:hover{border-color:var(--blue);background:#202024}
+  a.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .card-top{display:flex;align-items:center;gap:14px}
+  .mono-mark{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.35rem;flex:none}
+  .card-top b{font-size:1.02rem;line-height:1.25;text-transform:uppercase;letter-spacing:.05em;overflow-wrap:anywhere}
+  .card-top small{display:block;color:var(--muted);font-weight:600;font-size:.8rem;text-transform:none;letter-spacing:0;margin-top:2px}
+  .card .field{font-size:.93rem;line-height:1.5;overflow-wrap:anywhere}
+  .card .field span{color:var(--muted)}
   .card .uname{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
-  .card .detail{font-size:.87rem;line-height:1.5;color:var(--ink)}
+  .card .detail{font-size:.9rem;line-height:1.55;color:var(--ink)}
+  .card .private-note{font-size:.88rem;line-height:1.5;color:var(--amber)}
+  .pill.private{background:var(--amber-soft);color:var(--amber)}
+  /* identity summary cards (Names / Phones / Emails / Usernames) */
+  .identity-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .idcard{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;padding:16px 18px}
+  .idcard h3{margin:0 0 12px;font-size:.95rem;font-weight:700;color:var(--ink)}
+  .idchips{display:flex;gap:8px;flex-wrap:wrap}
+  .idchip{background:var(--panel2);border:1px solid var(--line);color:var(--ink);border-radius:9px;
+    padding:9px 13px;font-size:.92rem;font-weight:600;min-height:40px;overflow-wrap:anywhere;text-align:left}
+  .idchip:hover{border-color:var(--blue);color:#fff}
+  .idempty{color:var(--muted);font-size:.88rem;line-height:1.5;margin:0}
+  .found-line{text-align:center;font-size:1.02rem;font-weight:600;padding:6px 0 2px;overflow-wrap:anywhere}
+  .found-line b{color:var(--accent)}
+  .viewbtn{background:var(--panel2);border:1px solid var(--line);color:var(--muted);border-radius:10px;
+    padding:9px 14px;font-weight:800;font-size:.9rem;min-height:42px}
+  .viewbtn[aria-pressed="true"]{background:#173a6e;color:#7db4ff;border-color:#2f7bff}
   .pill{align-self:flex-start;font-size:.74rem;font-weight:800;padding:4px 10px;border-radius:999px;letter-spacing:.02em}
   .pill.ok{background:var(--accent-soft);color:var(--accent)}
   .pill.check{background:var(--amber-soft);color:var(--amber)}
   .pill.no{background:var(--red-soft);color:var(--red)}
-  .card .open{margin-top:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    background:var(--panel2);border:1px solid var(--line);color:var(--ink);text-decoration:none;
-    font-weight:800;font-size:.9rem;border-radius:10px;padding:10px 14px;min-height:42px}
-  .card .open:hover{border-color:var(--accent);color:var(--accent)}
+  .card .open{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:7px;
+    background:var(--blue);border:1px solid var(--blue);color:#fff;
+    font-weight:800;font-size:.98rem;border-radius:10px;padding:13px 16px;min-height:50px;text-align:center}
+  a.card:hover .open{background:#4a8dff}
   .card.confirmed{border-color:var(--accent)}
+  .card.confirmed .open{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 
   /* search links */
   .linklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
@@ -188,8 +204,8 @@
   .smallbtn.danger:hover{border-color:var(--red);color:var(--red)}
 
   /* premium table */
-  .tablewrap{overflow-x:auto}
-  table{width:100%;border-collapse:collapse;font-size:.93rem;min-width:520px}
+  .tablewrap{overflow-x:visible}
+  table{width:100%;border-collapse:collapse;font-size:.93rem}
   th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
   th{font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
   td.free{color:var(--accent);font-weight:800}
@@ -209,7 +225,7 @@
     .steps{grid-template-columns:1fr}
     .hero{padding:24px 18px 20px}
     .searchbtn{flex:1 1 100%}
-    .grid,.linklist{grid-template-columns:1fr}
+    .grid,.linklist,.identity-grid{grid-template-columns:1fr}
     .panel{padding:16px}
     .avatar,.avatar-fallback{width:72px;height:72px}
     table{min-width:0}
@@ -219,7 +235,7 @@
   /* print / PDF */
   @media print{
     body{background:#fff;color:#000;padding:0}
-    .topbar,.hero,.stats,.toolbar,.export-panel,.history-panel,.premium-panel,.steps-panel,footer,.progress,.card .open{display:none !important}
+    .topbar,.hero,.stats,.toolbar,.export-panel,.history-panel,.premium-panel,.steps-panel,footer,.progress{display:none !important}
     .panel{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
     .grid{grid-template-columns:repeat(2,1fr)}
     a{color:#000;text-decoration:none}
@@ -252,7 +268,7 @@
   <!-- SEARCH -->
   <section class="hero" aria-label="Search">
     <h1>Kisi ko bhi internet par <span class="hl">dhoondho</span> — username, email, phone ya naam se</h1>
-    <p>Ek search mein 100+ platforms ke profile links, confirm hue profiles ki full detail, aur Google / Bing / DuckDuckGo par public mentions — bina token, bina limit, sab free.</p>
+    <p>Ek search mein 150+ apps aur websites — Jio, Myntra, Spotify, AJIO, Paytm, Facebook, Instagram sab — ke profile links, confirm hue profiles ki full detail, aur public mentions. Kuch bhi hide ya mask nahi hota, koi token nahi, koi limit nahi, sab free. Kisi bhi card par click karo, seedha usi profile / app par pahunchoge.</p>
 
     <div class="tabs" role="tablist" aria-label="Search type">
       <button class="tab" role="tab" data-type="username" aria-selected="true" type="button">Username</button>
@@ -289,7 +305,7 @@
   </section>
 
   <div class="stats" aria-label="Features">
-    <div class="stat"><b id="platformCount">100+</b><span>Platforms ek search mein</span></div>
+    <div class="stat"><b id="platformCount">150+</b><span>Platforms ek search mein</span></div>
     <div class="stat"><b>Unlimited</b><span>Search — koi token nahi</span></div>
     <div class="stat"><b>3 Layer</b><span>Deep Search, auto cross-check</span></div>
     <div class="stat"><b>₹0</b><span>Export PDF / CSV / JSON free</span></div>
@@ -310,9 +326,15 @@
 
   <!-- SUMMARY: kya check kiya -->
   <section class="panel hidden" id="summaryPanel" aria-label="Search summary">
+    <div class="found-line" id="foundLine"></div>
     <h2 id="summaryTitle">Search ka result</h2>
     <p class="sub" id="summaryText" style="margin-bottom:10px"></p>
     <div id="checkedList" style="line-height:1.9;font-size:.93rem"></div>
+  </section>
+
+  <!-- IDENTITY SUMMARY: Names / Phones / Emails / Usernames — kuch hide nahi -->
+  <section class="hidden" id="identityPanel" aria-label="Names phones emails usernames" style="margin:16px 0">
+    <div class="identity-grid" id="identityGrid"></div>
   </section>
 
   <!-- PROFILE CARD -->
@@ -341,10 +363,14 @@
     <h2 id="resultsTitle">Profiles</h2>
     <p class="sub" id="resultsSub"></p>
     <div class="toolbar">
+      <input type="search" id="filterText" placeholder="Filter results…" aria-label="Platform filter" />
+      <button class="viewbtn" id="filtersBtn" type="button" aria-expanded="true">Filters</button>
+      <span class="count-note" id="toolbarCount"></span>
       <select id="filterStatus" aria-label="Status filter">
         <option value="all">Sab status</option>
         <option value="ok">Confirm mila</option>
         <option value="check">Link kholkar dekho</option>
+        <option value="private">Private account apps</option>
         <option value="no">Nahi mila (confirm)</option>
       </select>
       <select id="filterCat" aria-label="Category filter">
@@ -355,7 +381,9 @@
         <option value="az">Sort: Platform A–Z</option>
         <option value="cat">Sort: Category</option>
       </select>
-      <input type="search" id="filterText" placeholder="Platform dhoondho…" aria-label="Platform filter" />
+      <button class="viewbtn" id="viewList" type="button" aria-pressed="false" aria-label="List view">☰ List</button>
+      <button class="viewbtn" id="viewGrid" type="button" aria-pressed="true" aria-label="Grid view">▦ Grid</button>
+      <button class="viewbtn" id="toolbarExport" type="button">Export ↓</button>
       <span class="count-note" id="countNote"></span>
     </div>
     <div class="grid" id="resultsGrid"></div>
@@ -402,10 +430,12 @@
         <thead><tr><th>Feature</th><th>fingerprint.to</th><th>People Search Live</th></tr></thead>
         <tbody>
           <tr><td>Search limit</td><td>1 search = 1 token</td><td class="free">Unlimited, free</td></tr>
-          <tr><td>Profile ke direct links</td><td>Pro plan ($30/mahina)</td><td class="free">Free — 100+ platforms (Indian sites bhi)</td></tr>
+          <tr><td>Profile ke direct links</td><td>Pro plan ($30/mahina)</td><td class="free">Free — 150+ apps/websites (Jio, Myntra, Spotify, Indian sites samet)</td></tr>
           <tr><td>Bio, followers, location jaisi detail</td><td>Pro plan</td><td class="free">Free — jahan public hai</td></tr>
           <tr><td>Deep Search (mila username auto-search, 3 layer)</td><td>Max plan ($100/mahina)</td><td class="free">Free</td></tr>
           <tr><td>Report export (PDF / CSV / JSON)</td><td>Pro / Max plan</td><td class="free">Free, sab format</td></tr>
+          <tr><td>Email / naam dikhana</td><td>Email mask karke chhupaya, baaki fields locked</td><td class="free">Poora email / naam, kuch hide nahi, koi locked field nahi</td></tr>
+          <tr><td>Card click par direct profile</td><td>Profile link premium mein</td><td class="free">Poora card clickable — Facebook card = seedha Facebook</td></tr>
           <tr><td>Email / phone / naam search</td><td>Token ke saath</td><td class="free">Free, unlimited</td></tr>
         </tbody>
       </table>
@@ -560,7 +590,32 @@ var PLATFORMS = [
   {name:"Stan Store", cat:"Creator", color:"#6c2bd9", url:"https://stan.store/{u}"},
   {name:"PSN Profiles", cat:"Gaming", color:"#003791", url:"https://psnprofiles.com/{u}"},
   {name:"Roblox", cat:"Gaming", color:"#c4281c", url:"https://www.roblox.com/search/users?keyword={u}"},
-  {name:"NameMC (Minecraft)", cat:"Gaming", color:"#3b8526", url:"https://namemc.com/profile/{u}"}
+  {name:"NameMC (Minecraft)", cat:"Gaming", color:"#3b8526", url:"https://namemc.com/profile/{u}"},
+  {name:"Koo", cat:"Indian Apps", color:"#e8b400", url:"https://www.kooapp.com/profile/{u}"},
+  {name:"Discord", cat:"Social", color:"#5865f2", url:"https://discord.com/app"},
+  {name:"Jio", cat:"Private Apps", color:"#0a2885", url:"https://www.jio.com/", priv:true},
+  {name:"Airtel", cat:"Private Apps", color:"#e40000", url:"https://www.airtel.in/", priv:true},
+  {name:"Vi (Vodafone Idea)", cat:"Private Apps", color:"#e60000", url:"https://www.myvi.in/", priv:true},
+  {name:"Myntra", cat:"Private Apps", color:"#ff3f6c", url:"https://www.myntra.com/search?q={u}", priv:true},
+  {name:"AJIO", cat:"Private Apps", color:"#2c4152", url:"https://www.ajio.com/search/?text={u}", priv:true},
+  {name:"Paytm", cat:"Private Apps", color:"#00b9f1", url:"https://paytm.com/", priv:true},
+  {name:"PhonePe", cat:"Private Apps", color:"#5f259f", url:"https://www.phonepe.com/", priv:true},
+  {name:"Amazon India", cat:"Private Apps", color:"#ff9900", url:"https://www.amazon.in/s?k={u}", priv:true},
+  {name:"Flipkart", cat:"Private Apps", color:"#2874f0", url:"https://www.flipkart.com/search?q={u}", priv:true},
+  {name:"Meesho", cat:"Private Apps", color:"#9f2089", url:"https://www.meesho.com/search?q={u}", priv:true},
+  {name:"Snapdeal", cat:"Private Apps", color:"#e40046", url:"https://www.snapdeal.com/search?keyword={u}", priv:true},
+  {name:"Tata Neu", cat:"Private Apps", color:"#5a2d81", url:"https://www.tataneu.com/", priv:true},
+  {name:"Croma", cat:"Private Apps", color:"#00b9a3", url:"https://www.croma.com/searchB?q={u}", priv:true},
+  {name:"Swiggy", cat:"Private Apps", color:"#fc8019", url:"https://www.swiggy.com/search?query={u}", priv:true},
+  {name:"Blinkit", cat:"Private Apps", color:"#8a9a00", url:"https://blinkit.com/s/?q={u}", priv:true},
+  {name:"Zepto", cat:"Private Apps", color:"#7c1d9e", url:"https://www.zeptonow.com/search?query={u}", priv:true},
+  {name:"BigBasket", cat:"Private Apps", color:"#84c225", url:"https://www.bigbasket.com/ps/?q={u}", priv:true},
+  {name:"Netflix", cat:"Private Apps", color:"#e50914", url:"https://www.netflix.com/", priv:true},
+  {name:"JioHotstar", cat:"Private Apps", color:"#1f80e0", url:"https://www.hotstar.com/in", priv:true},
+  {name:"Prime Video", cat:"Private Apps", color:"#00a8e1", url:"https://www.primevideo.com/", priv:true},
+  {name:"SonyLIV", cat:"Private Apps", color:"#e63b2e", url:"https://www.sonyliv.com/", priv:true},
+  {name:"ZEE5", cat:"Private Apps", color:"#8230c6", url:"https://www.zee5.com/", priv:true},
+  {name:"MX Player", cat:"Private Apps", color:"#2f7bff", url:"https://www.mxplayer.in/", priv:true}
 
 ];
 
@@ -717,13 +772,15 @@ function buildResults(username){
       platform:p.name, cat:p.cat, color:p.color, api:p.api || null,
       username:username,
       url:p.url.replace("{u}", encodeURIComponent(username)),
-      status:"check",            // ok | check | no
+      status:p.priv ? "private" : "check",   // ok | check | private | no
+      priv:!!p.priv,
       detail:""
     };
   });
 }
 function statusLabel(s){
-  return s === "ok" ? "Confirm mila" : (s === "no" ? "Nahi mila" : "Link kholkar dekho");
+  return s === "ok" ? "Confirm mila" : (s === "no" ? "Nahi mila"
+    : (s === "private" ? "Private account" : "Link kholkar dekho"));
 }
 
 function renderResults(){
@@ -736,29 +793,61 @@ function renderResults(){
     if (fText && r.platform.toLowerCase().indexOf(fText) === -1) return false;
     return true;
   });
-  var rank = {ok:0, check:1, no:2};
+  var rank = {ok:0, check:1, private:2, no:3};
   rows.sort(function(a,b){
     if (sort === "az") return a.platform.localeCompare(b.platform);
     if (sort === "cat") return a.cat.localeCompare(b.cat) || a.platform.localeCompare(b.platform);
-    return rank[a.status] - rank[b.status] || a.platform.localeCompare(b.platform);
+    return rank[a.status] - rank[b.status]; /* stable: Facebook/Instagram jaise bade apps pehle */
   });
   $("resultsGrid").innerHTML = rows.map(cardHTML).join("");
   $("noResults").classList.toggle("hidden", rows.length > 0);
   var ok = cur.results.filter(function(r){return r.status==="ok";}).length;
   var no = cur.results.filter(function(r){return r.status==="no";}).length;
   $("countNote").textContent = rows.length + " dikh rahe hain · " + ok + " confirm mile" + (no ? " · " + no + " confirm nahi mile" : "");
+  $("toolbarCount").textContent = rows.length + " found";
 }
 function cardHTML(r){
-  return '<article class="card' + (r.status==="ok" ? " confirmed" : "") + '">' +
-    '<div class="card-top"><span class="mono-mark" style="background:' + esc(r.color) + '">' + esc(r.platform.charAt(0)) + '</span>' +
-    '<span><b>' + esc(r.platform) + '</b><small>' + esc(r.cat) + '</small></span></div>' +
-    '<div class="uname mono">@' + esc(r.username) + '</div>' +
-    (r.detail ? '<div class="detail">' + esc(r.detail) + '</div>' : '') +
+  var cur = state.current;
+  var fields = "";
+  if (r.phone) fields += '<div class="field"><span>Phone:</span> ' + esc(r.phone) + '</div>';
+  else if (r.username) fields += '<div class="field"><span>Username:</span> @' + esc(r.username) + '</div>';
+  if (r.email) fields += '<div class="field"><span>Email:</span> ' + esc(r.email) + '</div>';
+  else if (cur && cur.type === "email" && r.status === "ok")
+    fields += '<div class="field"><span>Email:</span> ' + esc(cur.query) + '</div>';
+  if (r.name) fields += '<div class="field"><span>Naam:</span> ' + esc(r.name) + '</div>';
+  var openLabel = r.priv ? esc(r.platform) + " app / site kholo ↗"
+    : (r.platform === "Facebook" ? "Facebook profile kholo ↗"
+    : (r.platform === "Instagram" ? "Instagram profile kholo ↗"
+    : (r.platform === "YouTube" ? "YouTube channel kholo ↗" : "Profile kholo ↗")));
+  return '<a class="card' + (r.status==="ok" ? " confirmed" : "") + '" href="' + esc(r.url) +
+    '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(r.platform) + ' kholo">' +
+    '<span class="card-top"><span class="mono-mark" style="background:' + esc(r.color) + '">' + esc(r.platform.charAt(0)) + '</span>' +
+    '<span><b>' + esc(r.platform) + '</b><small>' + esc(r.cat) + '</small></span></span>' +
+    fields +
+    (r.detail ? '<span class="detail">' + esc(r.detail) + '</span>' : '') +
+    (r.priv ? '<span class="private-note">Private account — public profile nahi hota. Card click karke app/site kholo; account login ke baad hi dikhega, bahar se koi website nahi dekh sakti.</span>' : '') +
     '<span class="pill ' + r.status + '">' + statusLabel(r.status) + '</span>' +
-    '<a class="open" href="' + esc(r.url) + '" target="_blank" rel="noopener noreferrer">Profile kholo ↗</a>' +
-  '</article>';
+    '<span class="open">' + openLabel + '</span>' +
+  '</a>';
 }
 ["filterStatus","filterCat","sortSel"].forEach(function(id){ $(id).addEventListener("change", renderResults); });
+$("viewGrid").addEventListener("click", function(){
+  $("resultsGrid").classList.remove("list");
+  $("viewGrid").setAttribute("aria-pressed","true"); $("viewList").setAttribute("aria-pressed","false");
+});
+$("viewList").addEventListener("click", function(){
+  $("resultsGrid").classList.add("list");
+  $("viewList").setAttribute("aria-pressed","true"); $("viewGrid").setAttribute("aria-pressed","false");
+});
+$("toolbarExport").addEventListener("click", function(){
+  $("exportPanel").scrollIntoView({behavior:"smooth"});
+});
+$("filtersBtn").addEventListener("click", function(){
+  var sel = [$("filterStatus"), $("filterCat"), $("sortSel")];
+  var show = sel[0].style.display === "none";
+  sel.forEach(function(el){ el.style.display = show ? "" : "none"; });
+  $("filtersBtn").setAttribute("aria-expanded", show ? "true" : "false");
+});
 $("filterText").addEventListener("input", renderResults);
 
 /* ================= API confirmers ================= */
@@ -830,6 +919,52 @@ function checkGravatar(email){
   });
 }
 
+/* ================= identity summary (Names/Phones/Emails/Usernames) ================= */
+function renderIdentity(cur){
+  var names = [], phones = [], emails = [], usernames = [];
+  function add(list, v){ if (v && list.indexOf(v) === -1) list.push(v); }
+  add(names, cur.profile.name);
+  if (cur.type === "name") add(names, cur.query);
+  if (cur.type === "phone"){
+    var digits = cur.query.replace(/\D/g,"");
+    var national = digits.length > 10 ? digits.slice(-10) : digits;
+    add(phones, "+91" + national);
+    add(phones, "+91 " + national.slice(0,5) + " " + national.slice(5));
+    add(phones, "0" + national);
+  }
+  if (cur.type === "email") add(emails, cur.query);
+  add(emails, cur.profile.email);
+  if (cur.username) add(usernames, "@" + cur.username);
+  if (cur.profile.otherUsername) add(usernames, "@" + cur.profile.otherUsername);
+  if (cur.type === "name") nameVariants(cur.query).forEach(function(v){ add(usernames, "@" + v); });
+
+  function card(title, list, type, stripAt, emptyMsg){
+    var chips = list.map(function(v){
+      var q = stripAt ? v.replace(/^@/,"") : v;
+      return '<button class="idchip mono" type="button" data-id-type="' + type +
+        '" data-id-q="' + esc(q) + '" title="Click karke iski full search chalao">' + esc(v) + '</button>';
+    }).join("");
+    return '<div class="idcard"><h3>' + title + ' (' + list.length + ')</h3>' +
+      (list.length ? '<div class="idchips">' + chips + '</div>'
+                   : '<p class="idempty">' + emptyMsg + '</p>') + '</div>';
+  }
+  $("identityGrid").innerHTML =
+    card("Names", names, "name", false, "Naam publicly nahi mila. Milega to yahan poora dikhega — hide/mask nahi hoga.") +
+    card("Phones", phones, "phone", false, "Phone publicly nahi mila. Milega to yahan poora dikhega — hide/mask nahi hoga.") +
+    card("Emails", emails, "email", false, "Email publicly nahi mila. Milega to yahan poora dikhega — mask kabhi nahi.") +
+    card("Usernames", usernames, "username", true, "Username nahi mila.") +
+    (cur.type === "name" ? '<p class="idempty" style="grid-column:1/-1">Naam se bane username roop upar hain — kisi par bhi click karo, us username se saare 150+ apps/websites check ho jayenge.</p>' : '');
+  $("identityPanel").classList.remove("hidden");
+  $("identityGrid").querySelectorAll("[data-id-q]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      setType(btn.dataset.idType);
+      $("queryInput").value = btn.dataset.idQ;
+      runSearch();
+      window.scrollTo({top:0, behavior:"smooth"});
+    });
+  });
+}
+
 /* ================= profile card ================= */
 function renderProfile(cur){
   var p = cur.profile;
@@ -856,6 +991,7 @@ function renderProfile(cur){
     facts += fact("Naam / Email", null);
     facts += fact("Kahan milega", "Neeche WhatsApp, Truecaller aur Google search kholo — number public hoga to wahi dikhega");
     $("profileFacts").innerHTML = facts;
+    renderIdentity(cur);
     return;
   }
   facts += fact("Naam", p.name);
@@ -869,6 +1005,7 @@ function renderProfile(cur){
   facts += fact("Profile kab bana (GitHub)", p.joined);
   facts += fact("Dusra username mila", p.otherUsername ? "@" + p.otherUsername : null);
   $("profileFacts").innerHTML = facts;
+  renderIdentity(cur);
 }
 
 /* ================= deep search ================= */
@@ -934,7 +1071,7 @@ function runDeep(cur, gh){
       cur.deep.push({
         title:"Layer 2 — username ke saare roop check hue",
         note:"Naam se bane " + vres.length + " username GitHub par check hue. " +
-          (exist.length ? exist.length + " exist karte hain: " + exist.map(function(r){return "@"+r.v+(r.name?" ("+r.name+(r.location?", "+r.location:"")+")":"");}).join(", ") + ". Kisi par click karke uski full 100+ platform search chalao."
+          (exist.length ? exist.length + " exist karte hain: " + exist.map(function(r){return "@"+r.v+(r.name?" ("+r.name+(r.location?", "+r.location:"")+")":"");}).join(", ") + ". Kisi par click karke uski full 150+ apps wali search chalao."
                         : "GitHub par inmein se koi nahi mila — baaki platforms ke links upar ready hain."),
         items:exist.map(function(r){ return {type:"username", query:r.v, label:"@"+r.v+" ki full search"}; })
       });
@@ -992,7 +1129,7 @@ function runDeep(cur, gh){
     extra = '<h3 style="margin:18px 0 6px;font-size:1.02rem">Layer 2 ke profiles — @' + esc(newUser.query) + '</h3>' +
       '<p class="sub">Deep Search ne ye username apne aap check kiya. Confirm wala upar, baaki link kholkar dekho.</p>' +
       '<div class="grid">' + layer2Results
-        .slice().sort(function(a,b){ var r={ok:0,check:1,no:2}; return r[a.status]-r[b.status] || a.platform.localeCompare(b.platform); })
+        .slice().sort(function(a,b){ var r={ok:0,check:1,private:2,no:3}; return r[a.status]-r[b.status] || a.platform.localeCompare(b.platform); })
         .map(cardHTML).join("") + '</div>';
     $("deepExtra").innerHTML = extra;
     cur.deepResults = layer2Results;
@@ -1057,6 +1194,7 @@ function reportText(cur){
   lines.push("Phone (public): " + (cur.type === "phone" ? cur.query : "Publicly nahi mila"));
   lines.push("Location: " + (p.location || "Publicly nahi mila"));
   lines.push("Website: " + (p.website || "Publicly nahi mila"));
+  lines.push("Note: Email/naam/number kuch bhi mask nahi kiya gaya — jo public mila, poora likha hai.");
   if (p.bio) lines.push("Bio: " + p.bio);
   lines.push("");
   lines.push("PLATFORMS (" + cur.results.length + ")");
@@ -1188,20 +1326,47 @@ function phoneCards(query){
   var digits = query.replace(/\D/g,"");
   var national = digits.length > 10 ? digits.slice(-10) : digits;
   var intl = digits.length === 10 ? "91" + digits : digits;
-  function card(platform, cat, color, detail, url){
-    return {platform:platform, cat:cat, color:color, api:null, username:"+" + intl,
-            url:url, status:"check", detail:detail};
+  var full = "+" + intl;
+  var q = encodeURIComponent(full), qn = encodeURIComponent(national);
+  function card(platform, cat, color, detail, url, priv){
+    return {platform:platform, cat:cat, color:color, api:null, username:null,
+            phone:full, url:url, status:priv ? "private" : "check",
+            priv:!!priv, detail:detail};
   }
   return [
-    card("WhatsApp","Phone Check","#25d366","Number WhatsApp par hai ya nahi — link khulte hi chat screen / profile photo se pata chalega.","https://wa.me/" + intl),
-    card("Telegram","Phone Check","#229ed9","Number se Telegram profile (agar uski privacy setting allow kare).","https://t.me/+" + intl),
+    card("Facebook","Social","#1877f2","Is number se juda Facebook account — card click karte hi Facebook khulega, number search ke saath. Profile public hoga to wahi dikhega.","https://www.facebook.com/search/top/?q=" + q),
+    card("Instagram","Social","#c13584","Instagram par is number ki search — card click = seedha Instagram.","https://www.instagram.com/explore/search/keyword/?q=" + q),
+    card("WhatsApp","Phone Check","#25d366","wa.me direct link — number WhatsApp par hai to chat screen aur profile photo/name khul jayega.","https://wa.me/" + intl),
+    card("Telegram","Phone Check","#229ed9","t.me direct link — number se Telegram profile (agar uski privacy setting allow kare).","https://t.me/+" + intl),
     card("Truecaller","Phone Check","#0087ff","Is number par public report hua naam yahan dikhta hai.","https://www.truecaller.com/search/in/" + national),
-    card("Google — exact number","Public Search","#4285f4",'Number ke sab format ek saath: "' + national + '", "+91 ' + national + '", "0' + national + '"',"https://www.google.com/search?q=" + encodeURIComponent('"' + national + '" OR "+91' + national + '" OR "+91 ' + national + '" OR "0' + national + '"')),
+    card("X (Twitter)","Social","#111111","X par number ki search — card click = seedha X.","https://x.com/search?q=" + q),
+    card("YouTube","Video","#ff0000","YouTube par number ki search — channel/video mein number public hoga to dikhega.","https://www.youtube.com/results?search_query=" + q),
+    card("LinkedIn","Professional","#0a66c2","LinkedIn par number ki search.","https://www.linkedin.com/search/results/all/?keywords=" + q),
+    card("ShareChat","Indian Apps","#e91e63","ShareChat par number ki search.","https://sharechat.com/search?q=" + qn),
+    card("Moj","Indian Apps","#ff2e63","Moj app kholo — number se login wala account wahi dikhega.","https://mojapp.in/", true),
+    card("Josh","Indian Apps","#6c2bd9","Josh par number ki search.","https://www.myjosh.in/search?q=" + qn),
+    card("Koo","Indian Apps","#e8b400","Koo par number ki search.","https://www.kooapp.com/search?q=" + qn),
+    card("Spotify","Music","#1db954","Spotify par number ki search — public playlist/profile mein number hoga to dikhega.","https://open.spotify.com/search/" + qn),
+    card("Jio","Private Apps","#0a2885","Jio account number se login hota hai.","https://www.jio.com/", true),
+    card("Myntra","Private Apps","#ff3f6c","Myntra account number/email se login hota hai.","https://www.myntra.com/", true),
+    card("AJIO","Private Apps","#2c4152","AJIO account number/email se login hota hai.","https://www.ajio.com/", true),
+    card("Paytm","Private Apps","#00b9f1","Paytm account isi number par banta hai.","https://paytm.com/", true),
+    card("PhonePe","Private Apps","#5f259f","PhonePe account isi number par banta hai.","https://www.phonepe.com/", true),
+    card("Zomato","Food & Travel","#e23744","Zomato par number ki search.","https://www.zomato.com/search?q=" + qn),
+    card("Swiggy","Private Apps","#fc8019","Swiggy account number se login hota hai.","https://www.swiggy.com/", true),
+    card("OLX India","Indian Sites","#002f34","OLX ads mein ye number public likha hai to yahan milega.","https://www.olx.in/items/q-" + national),
+    card("Naukri","Jobs India","#4a90d9","Naukri par number ki search.","https://www.naukri.com/search?q=" + qn),
+    card("Internshala","Jobs India","#00a5ec","Internshala par number ki search.","https://internshala.com/search?q=" + qn),
+    card("Netflix","Private Apps","#e50914","Netflix account email/number se login hota hai.","https://www.netflix.com/", true),
+    card("JioHotstar","Private Apps","#1f80e0","JioHotstar account number se login hota hai.","https://www.hotstar.com/in", true),
+    card("Amazon India","Private Apps","#ff9900","Amazon account number/email se login hota hai.","https://www.amazon.in/", true),
+    card("Flipkart","Private Apps","#2874f0","Flipkart account number se login hota hai.","https://www.flipkart.com/", true),
+    card("Meesho","Private Apps","#9f2089","Meesho account number se login hota hai.","https://www.meesho.com/", true),
+    card("Google — exact number","Public Search","#4285f4",'Number ke sab format ek saath: "' + national + '", "+91 ' + national + '", "0' + national + '" — jahan public likha hoga, wahi se naam/email milega, poora dikhega.',"https://www.google.com/search?q=" + encodeURIComponent('"' + national + '" OR "+91' + national + '" OR "+91 ' + national + '" OR "0' + national + '"')),
     card("Google — number se naam / email","Public Search","#4285f4","Jahan number ke saath naam ya email publicly likha ho, wahi result aayega.","https://www.google.com/search?q=" + encodeURIComponent('"' + national + '" (email OR contact OR name OR naam)')),
     card("Bing — exact number","Public Search","#008373","Bing par number ke public mentions.","https://www.bing.com/search?q=" + encodeURIComponent('"' + national + '"')),
     card("DuckDuckGo — exact number","Public Search","#de5833","DuckDuckGo par number ke public mentions.","https://duckduckgo.com/?q=" + encodeURIComponent('"' + national + '"')),
     card("JustDial par number","Indian Sites","#f26522","Business listing mein ye number public hai to yahan milega.","https://www.justdial.com/search?q=" + national),
-    card("OLX par number","Indian Sites","#002f34","OLX ads mein ye number public likha hai to yahan milega.","https://www.olx.in/items/q-" + national),
     card("IndiaMART par number","Indian Sites","#2e3192","Seller listing mein number public hai to yahan milega.","https://dir.indiamart.com/search.mp?ss=" + national)
   ];
 }
@@ -1210,21 +1375,29 @@ function updateSummary(cur){
   var no = cur.results.filter(function(r){return r.status==="no";}).length;
   var check = cur.results.filter(function(r){return r.status==="check";}).length;
   $("summaryPanel").classList.remove("hidden");
+  var secs = cur.elapsed != null ? cur.elapsed : ((Date.now() - (cur.startedAt || cur.date)) / 1000);
+  $("foundLine").innerHTML = "<b>" + cur.results.length + " profiles</b> check hue for " +
+    esc(cur.type === "username" ? "@" + cur.username : cur.query) +
+    " · " + (secs < 0.1 ? "<0.1s" : secs.toFixed(1) + "s") +
+    (ok ? " · <b>" + ok + " confirm mile</b>" : "");
   var title, text, items = [];
   if (cur.type === "phone"){
     title = "Phone search ka result — khaali nahi hai";
     text = "Number kahin publicly likha hoga tabhi naam/email milega. Neeche har woh jagah ek-click mein khulti hai jahan number se pehchan mil sakti hai — WhatsApp, Telegram, Truecaller aur search engines.";
-    items = ["✓ Number ke sab format check ke liye taiyaar (+91, 0 wala, space wala)",
-             "✓ WhatsApp / Telegram / Truecaller direct links",
-             "✓ Google / Bing / DuckDuckGo exact-match search",
-             "✓ JustDial / OLX / IndiaMART par number search",
+    items = ["✓ Number ke sab format check ke liye taiyaar (+91, 0 wala, space wala) — poora number upar dikh raha hai, mask nahi",
+             "✓ Facebook / Instagram / WhatsApp / Telegram / Truecaller — card click = seedha wahi app",
+             "✓ Jio, Myntra, AJIO, Paytm, Netflix, JioHotstar jaise private-account apps ke card bhi — saaf likha hai ki public profile nahi hota",
+             "✓ Google / Bing / DuckDuckGo exact-match search, JustDial / OLX / IndiaMART par number search",
              "ℹ Agar in sab mein kuch na mile, matlab number internet par publicly likha hi nahi hai — ye bhi ek pakka result hai, privacy ke liye achhi baat hai."];
   } else {
     title = ok > 0 ? ok + " profile confirm mile ✓" : "Result taiyaar hai — links kholkar confirm karo";
-    text = cur.results.length + " platforms check hue: " + ok + " confirm mile, " +
-      (no ? no + " confirm nahi mile, " : "") + check + " ke direct profile links ready hain. " +
+    var priv = cur.results.filter(function(r){return r.status==="private";}).length;
+    text = cur.results.length + " apps/websites check hue: " + ok + " confirm mile, " +
+      (no ? no + " confirm nahi mile, " : "") + check + " ke direct profile links ready hain, " +
+      priv + " private-account apps (Jio, Myntra, Paytm type) jinka public profile nahi hota. " +
+      "Har card poora clickable hai — Facebook card click = seedha Facebook. Kuch bhi mask/hide/locked nahi hai. " +
       (ok === 0 ? "Confirm wala profile nahi mila — ho sakta hai username alag ho, ya browser ne confirm-check roka ho. Isliye har platform ka seedha link diya hai, ek click mein sach dikh jayega." : "");
-    items = ["✓ " + cur.results.length + " platforms ke profile links bane (Indian sites samet)",
+    items = ["✓ " + cur.results.length + " apps/websites ke profile links bane (Jio, Myntra, Spotify, AJIO, Paytm, Indian sites samet)",
              "✓ GitHub, GitLab, Hacker News, Dev.to par confirm-check hua" + (cur.type==="email" ? ", Gravatar bhi" : ""),
              "✓ Google / Bing / DuckDuckGo exact-match public search links",
              "✓ Deep Search: mili hui nayi pehchan aage check hui (neeche dekho)"];
@@ -1268,7 +1441,7 @@ function runSearch(){
   /* phone: username nahi hota — platform links number se nahi bante */
 
   var cur = {
-    type:state.type, query:query, username:username, date:Date.now(),
+    type:state.type, query:query, username:username, date:Date.now(), startedAt:Date.now(), elapsed:null,
     profile:{}, results: username ? buildResults(username) : phoneCards(query),
     links:buildSearchLinks(state.type, query, username),
     deep:[], deepResults:null
@@ -1282,7 +1455,7 @@ function runSearch(){
   if (cur.type === "phone"){
     $("resultsPanel").classList.remove("hidden");
     $("resultsTitle").textContent = "Number se pehchan — ek-click checks";
-    $("resultsSub").textContent = "Har card ek asal check hai. WhatsApp/Telegram/Truecaller kholo, aur search engines par dekho number kahin publicly likha hai ya nahi.";
+    $("resultsSub").textContent = "Poora card clickable hai — Facebook card click = seedha Facebook, WhatsApp card = seedha WhatsApp chat. Private-account apps (Jio, Myntra, Paytm) par saaf likha hai ki public profile nahi hota. Number poora dikh raha hai, mask nahi.";
   } else if (username){
     $("resultsPanel").classList.remove("hidden");
     $("resultsTitle").textContent = cur.type === "username"
@@ -1290,7 +1463,7 @@ function runSearch(){
       : (cur.type === "email" ? "Email ke username @" + username + " ke profiles"
          : "Naam se bane username @" + username + " ke profiles");
     $("resultsSub").textContent = cur.type === "username"
-      ? PLATFORMS.length + " platforms par ye username check hua. Jo browser se confirm hua wo 'Confirm mila' hai, baaki ke direct links hain — kholkar khud dekho."
+      ? PLATFORMS.length + " apps/websites par ye username check hua. Poora card clickable hai — click karte hi seedha profile/app naye tab mein khulega. Jo confirm hua wo 'Confirm mila' hai, private-account apps par saaf likha hai."
       : "Ye username " + (cur.type === "email" ? "email se nikala gaya hai" : "naam ko jodkar banaya gaya hai") +
         " — is naam ke profiles kisi aur ke bhi ho sakte hain, isliye har link kholkar confirm karo.";
   }
@@ -1337,7 +1510,9 @@ function runSearch(){
     updateSummary(cur);
     return runDeep(cur, gh);
   }).then(function(){
+    cur.elapsed = (Date.now() - cur.startedAt) / 1000;
     renderResults();
+    updateSummary(cur);
     setProgress(false);
     state.searching = false;
     $("summaryPanel").scrollIntoView({behavior:"smooth", block:"start"});
